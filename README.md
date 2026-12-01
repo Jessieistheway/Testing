@@ -3,4 +3,4 @@ Testing
 
 ## Project page
 
-The site is published at https://phillip-guoshan.github.io/Testing/.
+After GitHub Pages is enabled for the `main` branch and root folder, the site will be available at https://phillip-guoshan.github.io/Testing/.
