@@ -363,6 +363,63 @@
       line-height: 1.6;
     }
 
+    .gm-login-panel {
+      display: grid;
+      place-items: center;
+      min-height: calc(100vh - 74px);
+      padding: 32px 20px;
+    }
+
+    .gm-login-card {
+      width: min(100%, 420px);
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .gm-login-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    .gm-login-card p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .gm-login-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .gm-login-form label {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .gm-login-form input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1.2rem;
+      letter-spacing: 0.2em;
+    }
+
+    .gm-login-error {
+      min-height: 1.25em;
+      color: #fca5a5;
+      font-size: 0.85rem;
+    }
+
+    .gm-login-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
     .role-options {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -599,7 +656,7 @@
     <h1>Choose your console</h1>
     <p class="role-select-copy">Pick the screen you need. The Game Master controls the rounds; the player screen keeps the instructions and wager clear.</p>
     <div class="role-options">
-      <button class="role-card" onclick="setRole('gm')">
+      <button class="role-card" onclick="requestGMLogin()">
         <span class="role-card-icon" aria-hidden="true">🎛️</span>
         <span class="role-card-title">GM Console</span>
         <span class="role-card-copy">Choose a stage, play music cues, run sound effects, and mark answers right or wrong.</span>
@@ -610,6 +667,31 @@
         <span class="role-card-copy">See the current round, what to do, and the wager. No answer clues are shown.</span>
       </button>
     </div>
+  </div>
+</section>
+
+<section id="gmLoginPanel" class="gm-login-panel" style="display:none;">
+  <div class="gm-login-card">
+    <h1>🎛️ Game Master login</h1>
+    <p>Enter the Game Master code to open the control console.</p>
+    <form class="gm-login-form" onsubmit="unlockGMConsole(event)">
+      <label for="gmLoginCode">Login code</label>
+      <input
+        id="gmLoginCode"
+        type="password"
+        inputmode="numeric"
+        pattern="[0-9]{4}"
+        maxlength="4"
+        autocomplete="off"
+        aria-describedby="gmLoginError"
+        required
+      />
+      <div id="gmLoginError" class="gm-login-error" role="alert"></div>
+      <div class="gm-login-actions">
+        <button type="button" onclick="setRole('home')">Cancel</button>
+        <button type="submit" class="primary">Unlock console</button>
+      </div>
+    </form>
   </div>
 </section>
 
@@ -748,6 +830,8 @@
 
 const POT_MIN = 500;
 const POT_MAX = 4000;
+const GM_LOGIN_CODE = "1997";
+let gmAuthenticated = false;
 
 const CHANNEL_NAME = "bday_cash_challenge_v4";
 const STORAGE_KEY = "bday_cash_challenge_state_v4";
@@ -1117,8 +1201,16 @@ function addLog(msg) {
 
 function setRole(role) {
 
+  if (role === "gm" && !gmAuthenticated) {
+    requestGMLogin();
+    return;
+  }
+
   const isGM = role === "gm";
   const isPlayer = role === "player";
+
+  document.getElementById("gmLoginPanel").style.display =
+    "none";
 
   document.getElementById("homePanel").style.display =
     isGM || isPlayer ? "none" : "grid";
@@ -1145,6 +1237,57 @@ function setRole(role) {
     isGM ? "inline-block" : "none";
 
   document.body.classList.toggle("player-mode", isPlayer);
+
+}
+
+
+function requestGMLogin() {
+
+  if (gmAuthenticated) {
+    setRole("gm");
+    return;
+  }
+
+  document.getElementById("homePanel").style.display =
+    "none";
+
+  document.getElementById("gmLoginPanel").style.display =
+    "grid";
+
+  document.getElementById("headerControls").style.display =
+    "none";
+
+  document.body.classList.remove("player-mode");
+
+  const input =
+    document.getElementById("gmLoginCode");
+
+  input.value = "";
+  input.removeAttribute("aria-invalid");
+  document.getElementById("gmLoginError").textContent = "";
+  input.focus();
+
+}
+
+
+function unlockGMConsole(event) {
+
+  event.preventDefault();
+
+  const input =
+    document.getElementById("gmLoginCode");
+
+  if (input.value !== GM_LOGIN_CODE) {
+    input.setAttribute("aria-invalid", "true");
+    document.getElementById("gmLoginError").textContent =
+      "That code doesn’t match. Please try again.";
+    input.select();
+    return;
+  }
+
+  gmAuthenticated = true;
+  input.value = "";
+  setRole("gm");
 
 }
 
