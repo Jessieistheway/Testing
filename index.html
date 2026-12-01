@@ -1,105 +1,2788 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111827">
-    <meta name="description" content="The project page for Testing.">
-    <title>Testing</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #111827;
-        color: #f9fafb;
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Cash Challenge — 4-Stage GM & Player Console</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #131a2a;
+      --panel-2: #1b243b;
+      --accent: #f59e0b;
+      --accent-2: #ec4899;
+      --good: #10b981;
+      --bad: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang SC", sans-serif;
+      background: radial-gradient(circle at top, #182238 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(11, 15, 25, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #090d16;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: rgba(255, 255, 255, 0.28); }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #f97316);
+      color: #090d16;
+      font-weight: 700;
+      border: none;
+    }
+
+    button.good {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--good);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    button.bad {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--bad);
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    button.active {
+      outline: 2px solid var(--accent);
+      background: var(--panel);
+    }
+
+    .pot-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      padding: 16px 20px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px 36px;
+    }
+
+    @media (min-width: 960px) {
+      .main-grid.gm-mode {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .stage-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .item-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cue-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cue-item.selected {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .cue-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lyric-box {
+      background: rgba(11, 15, 25, 0.75);
+      border-left: 3px solid var(--accent-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .stopwatch-display {
+      font-size: clamp(2.6rem, 8vw, 4.4rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      padding: 18px;
+      border-radius: 16px;
+      background: #090d16;
+      border: 1px solid var(--border);
+      margin: 12px 0;
+      color: var(--good);
+    }
+
+    .stopwatch-display.blind {
+      color: var(--accent);
+      letter-spacing: 3px;
+    }
+
+    .round-timer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(11, 15, 25, 0.55);
+    }
+
+    .round-timer-value {
+      min-width: 92px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--good);
+      text-align: right;
+    }
+
+    .youtube-cue-player {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 16 / 9;
+      margin: 10px 0 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #090d16;
+    }
+
+    .youtube-cue-player:empty {
+      display: none;
+    }
+
+    .player-stage-box {
+      text-align: center;
+      padding: 20px 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(27, 36, 59, 0.9), rgba(11, 15, 25, 0.95));
+      border: 1px solid var(--border);
+    }
+
+    .player-prompt {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .sfx-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .log-box {
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      background: #090d16;
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .log-entry {
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
+    }
+
+    .yt-link {
+      color: #93c5fd;
+      font-size: 0.8rem;
+      text-decoration: none;
+    }
+
+    .yt-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span>🎂 Birthday Cash Challenge</span>
+    <span class="badge">4 STAGES · SGD 500–4,000</span>
+  </div>
+
+  <div class="controls-row">
+    <button id="btnViewGM" class="active" onclick="setRole('gm')">GM Console</button>
+    <button id="btnViewPlayer" onclick="setRole('player')">Player View</button>
+    <button onclick="openPlayerTab()">Pop Out Player</button>
+    <button class="bad" onclick="resetGame()">Reset ($500)</button>
+  </div>
+</header>
+
+<section class="pot-banner">
+
+  <div class="stat-card">
+    <div class="stat-label">Current Cash Pot</div>
+    <div class="stat-value" id="potDisplay">$500 SGD</div>
+    <div class="stat-sub">Floor $500 · Cap $4,000 SGD</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Active Stage</div>
+    <div class="stat-value" id="stageDisplay">Stage 1</div>
+    <div class="stat-sub" id="stageSubtitle">SG Drama 3s Intro Blind Guess</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Wager / Stake</div>
+    <div class="stat-value" id="wagerDisplay">$100 SGD</div>
+    <div class="stat-sub">Adjust per question or stage</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Sync Status</div>
+    <div class="stat-value" id="syncStatus" style="font-size:1.05rem; color:#6ee7b7;">
+      Live Sync Ready
+    </div>
+    <div class="stat-sub">BroadcastChannel + LocalStorage</div>
+  </div>
+
+</section>
+
+<main id="appContainer" class="main-grid gm-mode">
+
+<section id="gmPanel" class="card">
+
+  <div class="card-header">
+
+    <h2 class="card-title">🎛️ Game Master Control Deck</h2>
+
+    <div class="controls-row">
+      <label class="muted">Wager ($):</label>
+
+      <input
+        id="wagerInput"
+        type="number"
+        min="50"
+        max="2000"
+        step="50"
+        value="100"
+        style="width:86px"
+        onchange="updateWager(this.value)"
+      />
+    </div>
+
+  </div>
+
+  <div class="stage-tabs">
+    <button id="tab1" class="active" onclick="selectStage(1)">1. SG 3s Intro</button>
+    <button id="tab2" onclick="selectStage(2)">2. TW Silent Sing</button>
+    <button id="tab3" onclick="selectStage(3)">3. TW Trivia</button>
+    <button id="tab4" onclick="selectStage(4)">4. 100s Blind</button>
+  </div>
+
+  <div id="gmStageContent"></div>
+
+  <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+
+    <div class="stat-label">Pot & Outcome Actions</div>
+
+    <div class="controls-row" style="margin-top:8px;">
+
+      <button class="good" onclick="adjustPot('win')">
+        ✅ Correct / Win (+Wager)
+      </button>
+
+      <button class="bad" onclick="adjustPot('lose')">
+        ❌ Wrong / Miss (-Wager)
+      </button>
+
+      <button onclick="adjustPot('double')">
+        ⚡ Double Pot (Cap $4,000)
+      </button>
+
+      <button onclick="togglePlayerReveal()">
+        👁️ Toggle Player Answer
+      </button>
+
+    </div>
+
+  </div>
+
+  <div style="margin-top:16px;">
+
+    <div class="stat-label">Host Sound Effects (Web Audio SFX)</div>
+
+    <div class="sfx-grid">
+      <button onclick="playSfx('drumroll')">🥁 Drumroll</button>
+      <button onclick="playSfx('correct')">🎉 Ding / Win</button>
+      <button onclick="playSfx('wrong')">💥 Buzzer / Miss</button>
+      <button onclick="playSfx('suspense')">⏳ Suspense Tick</button>
+    </div>
+
+  </div>
+
+</section>
+
+
+<section id="playerPanel" class="card">
+
+  <div class="card-header">
+    <h2 class="card-title">📱 Player Screen</h2>
+    <span id="playerBadge" class="badge">LIVE</span>
+  </div>
+
+  <div class="player-stage-box">
+
+    <div class="stat-label" id="pStageLabel">
+      STAGE 1 · SG DRAMA 3S INTRO
+    </div>
+
+    <div class="player-prompt" id="pPrompt">
+      Listen to the 3-second intro and guess the drama theme!
+    </div>
+
+    <div
+      class="lyric-box"
+      id="pDetail"
+      style="text-align:left; margin-top:12px;"
+    >
+      Waiting for Game Master to trigger cue...
+    </div>
+
+    <div id="pStopwatchWrap" style="display:none;">
+      <div id="pStopwatch" class="stopwatch-display">0.00s</div>
+    </div>
+
+    <div id="pQuestionTimerWrap" style="display:none;">
+      <div id="pQuestionTimer" class="round-timer-value" style="margin:12px auto 0;">0.00s</div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:16px;">
+    <div class="stat-label">Activity Log</div>
+    <div id="logBox" class="log-box"></div>
+  </div>
+
+</section>
+
+</main>
+
+<script>
+
+const POT_MIN = 500;
+const POT_MAX = 4000;
+
+const CHANNEL_NAME = "bday_cash_challenge_v4";
+const STORAGE_KEY = "bday_cash_challenge_state_v4";
+
+
+const STAGE_1_CUES = [
+
+  {
+    id: "sg1",
+    song: "《幸福不难》(Happiness Is Not Difficult) — 龚芝怡",
+    drama: "《志在四方》 / The Dream Makers",
+    startSec: 0,
+    durationSec: 3,
+    freqPattern: [392.0, 440.0, 523.25, 587.33],
+    lyricHint: "新加坡电视剧《志在四方》主题曲；听 3 秒后说出歌名或剧名。",
+    ytQuery: "https://www.youtube.com/watch?v=bQJcbpH1D4g"
+  },
+
+  {
+    id: "sg2",
+    song: "《A Moment in Time》 — 林俊杰",
+    drama: "《金色大道》 / All That Glitters",
+    startSec: 0,
+    durationSec: 3,
+    freqPattern: [440.0, 493.88, 523.25, 659.25],
+    lyricHint: "新加坡电视剧《金色大道》主题曲；听 3 秒后说出歌名或剧名。",
+    ytQuery: "https://www.youtube.com/watch?v=b5k9d-mgkAA"
+  },
+
+  {
+    id: "sg3",
+    song: "《以刚克刚》 — 吴嘉元 / 邱锋泽",
+    drama: "《卫国先锋》 / When Duty Calls",
+    startSec: 0,
+    durationSec: 3,
+    freqPattern: [329.63, 392.0, 440.0, 523.25],
+    lyricHint: "新加坡电视剧《卫国先锋》主题曲；听 3 秒后说出歌名或剧名。",
+    ytQuery: "https://www.youtube.com/watch?v=fqL8FAquACc"
+  }
+
+];
+
+
+const STAGE_2_CUES = [
+
+  {
+    id: "tw1",
+
+    song:
+      "《情非得已》(Qing Fei De Yi) — 庾澄庆",
+
+    drama:
+      "Meteor Garden (流星花园)",
+
+    startSec: 0,
+
+    freqPattern: [
+      392.0,
+      440.0,
+      493.88,
+      523.25,
+      587.33
+    ],
+
+    singPrompt:
+      "静音接唱段：「只怕我自己会爱上你，不敢让自己靠得太近……」",
+
+    fullLyric:
+      "「怕我没什么能够给你，爱建构了执迷，情非得已。」",
+
+    ytQuery:
+      "https://www.youtube.com/watch?v=OedQozXSM2U"
+  },
+
+  {
+    id: "tw2",
+
+    song:
+      "《绝不能失去你》— F4",
+
+    drama:
+      "《流星花园 II》 / Meteor Garden II",
+
+    startSec: 0,
+
+    freqPattern: [
+      349.23,
+      392.0,
+      440.0,
+      523.25,
+      440.0
+    ],
+
+    singPrompt:
+      "静音接唱段：听到《流星花园 II》主题旋律后，以「绝不能失去你」接唱。",
+
+    fullLyric:
+      "答案：F4《绝不能失去你》。",
+
+    ytQuery:
+      "https://www.youtube.com/watch?v=XOZfoEXFq3I"
+  },
+
+  {
+    id: "tw3",
+    song: "《彩虹的微笑》(Rainbow Smile) — 王心凌",
+    drama: "《微笑Pasta》 / Smiling Pasta",
+    startSec: 0,
+    freqPattern: [493.88, 440.0, 392.0, 329.63, 392.0],
+    singPrompt: "静音接唱：听到《微笑Pasta》主题旋律后，接唱彩虹、微笑或陪伴相关歌词。",
+    fullLyric: "答案：王心凌《彩虹的微笑》；请以官方歌曲核对接唱。",
+    ytQuery: "https://www.youtube.com/watch?v=LeWRqBsm0zY"
+  }
+
+];
+
+
+const STAGE_3_TRIVIA = [
+
+  {
+    id: "q1",
+
+    question:
+      "《流星花园》(2001) 中，F4 成员不包括以下哪一位？",
+
+    options: [
+      "道明寺",
+      "花泽类",
+      "西门",
+      "江直树"
+    ],
+
+    answer:
+      "江直树（江直树是《恶作剧之吻》男主角）"
+  },
+
+  {
+    id: "q2",
+
+    question:
+      "《恶作剧之吻》中，袁湘琴考入哪一所大学去追随江直树？",
+
+    options: [
+      "台湾大学",
+      "国会大学",
+      "辅仁大学",
+      "淡江大学"
+    ],
+
+    answer:
+      "国会大学"
+  },
+
+  {
+    id: "q3",
+
+    question:
+      "《王子变青蛙》中，单均昊失忆后在观美渔村化名为什么？",
+
+    options: [
+      "茼蒿",
+      "阿天",
+      "段臣风",
+      "子骞"
+    ],
+
+    answer:
+      "茼蒿"
+  }
+
+];
+
+
+const defaultState = () => ({
+
+  pot: 500,
+
+  wager: 100,
+
+  stage: 1,
+
+  selectedIndex: 0,
+
+  revealToPlayer: false,
+
+  mutedCue: false,
+
+  questionTimer: {
+
+    running: false,
+
+    elapsedMs: 0,
+
+    lastStartTime: null
+
+  },
+
+  stopwatch: {
+
+    running: false,
+
+    blindMode: true,
+
+    elapsedMs: 0,
+
+    lastStartTime: null
+
+  },
+
+  logs: [
+    "Game initialized at $500 SGD pot (Cap: $4,000 SGD)."
+  ]
+
+});
+
+
+let state = loadState();
+
+let audioCtx = null;
+
+let rafId = null;
+
+let questionTimerRafId = null;
+
+let stopwatchIntervalId = null;
+
+let questionTimerIntervalId = null;
+
+let youtubePlayer = null;
+
+let youtubeApiReady = false;
+
+let youtubeStopTimer = null;
+
+
+const channel =
+  ("BroadcastChannel" in window)
+    ? new BroadcastChannel(CHANNEL_NAME)
+    : null;
+
+
+function loadState() {
+
+  try {
+
+    const raw =
+      localStorage.getItem(STORAGE_KEY);
+
+    if (!raw)
+      return defaultState();
+
+    return {
+      ...defaultState(),
+      ...JSON.parse(raw)
+    };
+
+  }
+
+  catch {
+
+    return defaultState();
+
+  }
+
+}
+
+
+function saveState(broadcast = true) {
+
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(state)
+  );
+
+  renderAll();
+
+  if (broadcast) {
+
+    channel?.postMessage({
+      type: "STATE_UPDATE",
+      state
+    });
+
+  }
+
+}
+
+
+if (channel) {
+
+  channel.onmessage = (ev) => {
+
+    if (ev.data?.type === "STATE_UPDATE") {
+
+      state = {
+        ...defaultState(),
+        ...ev.data.state
+      };
+
+      renderAll();
+
+    }
+
+    else if (ev.data?.type === "SFX") {
+
+      playSfx(
+        ev.data.sfx,
+        false
+      );
+
+    }
+
+    else if (ev.data?.type === "CUE_TONE") {
+
+      playCueMelody(
+        ev.data.freqs,
+        ev.data.durationSec || 2.5,
+        false
+      );
+
+    }
+
+  };
+
+}
+
+
+window.addEventListener(
+  "storage",
+  (ev) => {
+
+    if (
+      ev.key === STORAGE_KEY &&
+      ev.newValue
+    ) {
+
+      state = {
+        ...defaultState(),
+        ...JSON.parse(ev.newValue)
+      };
+
+      renderAll();
+
+    }
+
+  }
+);
+
+
+function addLog(msg) {
+
+  const stamp =
+    new Date().toLocaleTimeString(
+      [],
+      {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }
+    );
+
+  state.logs = [
+    `[${stamp}] ${msg}`,
+    ...state.logs
+  ].slice(0, 30);
+
+}
+
+
+function setRole(role) {
+
+  const container =
+    document.getElementById("appContainer");
+
+  const gmPanel =
+    document.getElementById("gmPanel");
+
+  const playerPanel =
+    document.getElementById("playerPanel");
+
+  const btnGM =
+    document.getElementById("btnViewGM");
+
+  const btnPlayer =
+    document.getElementById("btnViewPlayer");
+
+
+  if (role === "player") {
+
+    container.classList.remove("gm-mode");
+
+    gmPanel.style.display = "none";
+
+    playerPanel.style.display = "block";
+
+    btnGM.classList.remove("active");
+
+    btnPlayer.classList.add("active");
+
+  }
+
+  else {
+
+    container.classList.add("gm-mode");
+
+    gmPanel.style.display = "block";
+
+    playerPanel.style.display = "block";
+
+    btnGM.classList.add("active");
+
+    btnPlayer.classList.remove("active");
+
+  }
+
+}
+
+
+function openPlayerTab() {
+
+  const url =
+    new URL(window.location.href);
+
+  url.searchParams.set(
+    "view",
+    "player"
+  );
+
+  window.open(
+    url.toString(),
+    "_blank",
+    "noopener,noreferrer"
+  );
+
+}
+
+
+function selectStage(stageNum) {
+
+  state.stage =
+    stageNum;
+
+  state.selectedIndex =
+    0;
+
+  state.revealToPlayer =
+    false;
+
+  resetQuestionTimer(false);
+
+  addLog(
+    `Switched to Stage ${stageNum}.`
+  );
+
+  saveState();
+
+}
+
+
+function selectItem(idx) {
+
+  state.selectedIndex =
+    idx;
+
+  state.revealToPlayer =
+    false;
+
+  resetQuestionTimer(false);
+
+  saveState();
+
+}
+
+
+function updateWager(val) {
+
+  const n =
+    Math.max(
+      50,
+      Math.min(
+        2000,
+        Number(val) || 100
+      )
+    );
+
+  state.wager =
+    n;
+
+  addLog(
+    `Wager set to $${n} SGD.`
+  );
+
+  saveState();
+
+}
+
+
+function adjustPot(mode) {
+
+  if (
+    state.stage >= 1 &&
+    state.stage <= 3 &&
+    state.questionTimer.running
+  ) {
+
+    stopQuestionTimer();
+
+  }
+
+  const prev =
+    state.pot;
+
+
+  if (mode === "win") {
+
+    state.pot =
+      Math.min(
+        POT_MAX,
+        state.pot + state.wager
+      );
+
+    addLog(
+      `WIN! Pot changed $${prev} → $${state.pot} SGD.`
+    );
+
+    playSfx("correct");
+
+  }
+
+
+  else if (mode === "lose") {
+
+    state.pot =
+      Math.max(
+        POT_MIN,
+        state.pot - state.wager
+      );
+
+    addLog(
+      `MISS! Pot changed $${prev} → $${state.pot} SGD.`
+    );
+
+    playSfx("wrong");
+
+  }
+
+
+  else if (mode === "double") {
+
+    state.pot =
+      Math.min(
+        POT_MAX,
+        state.pot * 2
+      );
+
+    addLog(
+      `DOUBLE POT! Pot changed $${prev} → $${state.pot} SGD.`
+    );
+
+    playSfx("drumroll");
+
+  }
+
+
+  saveState();
+
+}
+
+
+function togglePlayerReveal() {
+
+  state.revealToPlayer =
+    !state.revealToPlayer;
+
+  addLog(
+    `Player answer visibility: ${
+      state.revealToPlayer
+        ? "SHOWN"
+        : "HIDDEN"
+    }.`
+  );
+
+  saveState();
+
+}
+
+
+function toggleMuteCue() {
+
+  state.mutedCue =
+    !state.mutedCue;
+
+  addLog(
+    `Stage audio cue ${
+      state.mutedCue
+        ? "MUTED (Silent Sing-Along Mode)"
+        : "UNMUTED"
+    }.`
+  );
+
+  saveState();
+
+}
+
+
+function resetGame() {
+
+  state =
+    defaultState();
+
+  if (rafId)
+    cancelAnimationFrame(rafId);
+
+  rafId = null;
+
+  if (questionTimerRafId)
+    cancelAnimationFrame(questionTimerRafId);
+
+  questionTimerRafId = null;
+
+  if (stopwatchIntervalId)
+    clearInterval(stopwatchIntervalId);
+
+  stopwatchIntervalId = null;
+
+  if (questionTimerIntervalId)
+    clearInterval(questionTimerIntervalId);
+
+  questionTimerIntervalId = null;
+
+  if (youtubeStopTimer)
+    clearTimeout(youtubeStopTimer);
+
+  youtubeStopTimer = null;
+
+  if (youtubePlayer?.destroy)
+    youtubePlayer.destroy();
+
+  youtubePlayer = null;
+
+  saveState();
+
+}
+
+
+// Stopwatch
+
+function startStopwatch() {
+
+  if (state.stopwatch.running)
+    return;
+
+  state.stopwatch.running =
+    true;
+
+  state.stopwatch.lastStartTime =
+    Date.now();
+
+  addLog(
+    "Stage 4 stopwatch STARTED."
+  );
+
+  saveState();
+
+  tickStopwatch();
+
+  if (stopwatchIntervalId)
+    clearInterval(stopwatchIntervalId);
+
+  stopwatchIntervalId =
+    setInterval(renderStopwatch, 100);
+
+}
+
+
+function stopStopwatch() {
+
+  if (!state.stopwatch.running)
+    return;
+
+  const now =
+    Date.now();
+
+  state.stopwatch.elapsedMs +=
+    now -
+    (
+      state.stopwatch.lastStartTime ||
+      now
+    );
+
+  state.stopwatch.running =
+    false;
+
+  state.stopwatch.lastStartTime =
+    null;
+
+  if (rafId)
+    cancelAnimationFrame(rafId);
+
+  if (stopwatchIntervalId)
+    clearInterval(stopwatchIntervalId);
+
+  stopwatchIntervalId = null;
+
+  const sec =
+    (
+      state.stopwatch.elapsedMs /
+      1000
+    ).toFixed(2);
+
+  addLog(
+    `Stage 4 stopwatch STOPPED at ${sec}s (Target: 100.00s).`
+  );
+
+  saveState();
+
+}
+
+
+function resetStopwatch() {
+
+  state.stopwatch.running =
+    false;
+
+  state.stopwatch.elapsedMs =
+    0;
+
+  state.stopwatch.lastStartTime =
+    null;
+
+  if (rafId)
+    cancelAnimationFrame(rafId);
+
+  if (stopwatchIntervalId)
+    clearInterval(stopwatchIntervalId);
+
+  stopwatchIntervalId = null;
+
+  addLog(
+    "Stage 4 stopwatch RESET to 0.00s."
+  );
+
+  saveState();
+
+}
+
+
+function toggleBlindStopwatch() {
+
+  state.stopwatch.blindMode =
+    !state.stopwatch.blindMode;
+
+  addLog(
+    `Stopwatch blind mode: ${
+      state.stopwatch.blindMode
+        ? "ON"
+        : "OFF"
+    }.`
+  );
+
+  saveState();
+
+}
+
+
+function getQuestionTimerElapsedMs() {
+
+  if (
+    state.questionTimer.running &&
+    state.questionTimer.lastStartTime
+  ) {
+
+    return (
+      state.questionTimer.elapsedMs +
+      (
+        Date.now() -
+        state.questionTimer.lastStartTime
+      )
+    );
+
+  }
+
+  return state.questionTimer.elapsedMs;
+
+}
+
+
+function startQuestionTimer() {
+
+  if (state.questionTimer.running)
+    return;
+
+  state.questionTimer.running = true;
+  state.questionTimer.lastStartTime = Date.now();
+  addLog(`Stage ${state.stage} answer timer STARTED.`);
+  saveState();
+  tickQuestionTimer();
+
+  if (questionTimerIntervalId)
+    clearInterval(questionTimerIntervalId);
+
+  questionTimerIntervalId =
+    setInterval(renderQuestionTimer, 100);
+
+}
+
+
+function stopQuestionTimer() {
+
+  if (!state.questionTimer.running)
+    return;
+
+  const elapsed =
+    getQuestionTimerElapsedMs();
+
+  state.questionTimer.elapsedMs = elapsed;
+  state.questionTimer.running = false;
+  state.questionTimer.lastStartTime = null;
+
+  if (questionTimerRafId)
+    cancelAnimationFrame(questionTimerRafId);
+
+  questionTimerRafId = null;
+
+  if (questionTimerIntervalId)
+    clearInterval(questionTimerIntervalId);
+
+  questionTimerIntervalId = null;
+
+  addLog(
+    `Stage ${state.stage} answer timer STOPPED at ${
+      (elapsed / 1000).toFixed(2)
+    }s.`
+  );
+
+  saveState();
+
+}
+
+
+function resetQuestionTimer(addToLog = true) {
+
+  state.questionTimer.running = false;
+  state.questionTimer.elapsedMs = 0;
+  state.questionTimer.lastStartTime = null;
+
+  if (questionTimerRafId)
+    cancelAnimationFrame(questionTimerRafId);
+
+  questionTimerRafId = null;
+
+  if (questionTimerIntervalId)
+    clearInterval(questionTimerIntervalId);
+
+  questionTimerIntervalId = null;
+
+  if (addToLog)
+    addLog(`Stage ${state.stage} answer timer RESET.`);
+
+  if (addToLog)
+    saveState();
+
+}
+
+
+function tickQuestionTimer() {
+
+  if (!state.questionTimer.running)
+    return;
+
+  renderQuestionTimer();
+  questionTimerRafId =
+    requestAnimationFrame(tickQuestionTimer);
+
+}
+
+
+function renderQuestionTimer() {
+
+  const gmEl =
+    document.getElementById("gmQuestionTimerReadout");
+
+  const playerEl =
+    document.getElementById("pQuestionTimer");
+
+  const text =
+    `${(
+      getQuestionTimerElapsedMs() /
+      1000
+    ).toFixed(2)}s`;
+
+  if (gmEl)
+    gmEl.textContent = text;
+
+  if (playerEl)
+    playerEl.textContent = text;
+
+}
+
+
+function getLiveElapsedMs() {
+
+  if (
+    state.stopwatch.running &&
+    state.stopwatch.lastStartTime
+  ) {
+
+    return (
+      state.stopwatch.elapsedMs +
+      (
+        Date.now() -
+        state.stopwatch.lastStartTime
+      )
+    );
+
+  }
+
+  return state.stopwatch.elapsedMs;
+
+}
+
+
+function tickStopwatch() {
+
+  if (!state.stopwatch.running)
+    return;
+
+  renderStopwatch();
+
+  rafId =
+    requestAnimationFrame(
+      tickStopwatch
+    );
+
+}
+
+
+function formatStopwatchText() {
+
+  const ms =
+    getLiveElapsedMs();
+
+  const sec =
+    (ms / 1000).toFixed(2);
+
+  if (
+    state.stopwatch.blindMode &&
+    state.stopwatch.running
+  ) {
+
+    return "BLIND · RUNNING";
+
+  }
+
+  return `${sec}s`;
+
+}
+
+
+function renderStopwatch() {
+
+  const el =
+    document.getElementById(
+      "pStopwatch"
+    );
+
+  const gmEl =
+    document.getElementById(
+      "gmStopwatchReadout"
+    );
+
+  const txt =
+    formatStopwatchText();
+
+
+  if (el) {
+
+    el.textContent =
+      txt;
+
+    el.classList.toggle(
+      "blind",
+      state.stopwatch.blindMode &&
+      state.stopwatch.running
+    );
+
+  }
+
+
+  if (gmEl) {
+
+    gmEl.textContent =
+      `${(
+        getLiveElapsedMs() /
+        1000
+      ).toFixed(2)}s`;
+
+  }
+
+}
+
+
+// Web Audio
+
+function ensureAudio() {
+
+  if (!audioCtx) {
+
+    const Ctx =
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    if (Ctx)
+      audioCtx =
+        new Ctx();
+
+  }
+
+
+  if (
+    audioCtx &&
+    audioCtx.state === "suspended"
+  ) {
+
+    audioCtx
+      .resume()
+      .catch(() => {});
+
+  }
+
+
+  return audioCtx;
+
+}
+
+
+function getYouTubeVideoId(url) {
+
+  try {
+
+    const parsed =
+      new URL(url);
+
+    return parsed.searchParams.get("v") ||
+      parsed.pathname.split("/").filter(Boolean).pop();
+
+  }
+
+  catch {
+
+    return null;
+
+  }
+
+}
+
+
+function loadYouTubeApi() {
+
+  if (
+    window.YT &&
+    window.YT.Player
+  ) {
+
+    youtubeApiReady = true;
+    return;
+
+  }
+
+  if (
+    document.getElementById(
+      "youtubeIframeApi"
+    )
+  )
+    return;
+
+  const script =
+    document.createElement("script");
+
+  script.id =
+    "youtubeIframeApi";
+
+  script.src =
+    "https://www.youtube.com/iframe_api";
+
+  document.head.appendChild(
+    script
+  );
+
+}
+
+
+window.onYouTubeIframeAPIReady =
+  function () {
+
+    youtubeApiReady = true;
+
+  };
+
+
+function playYouTubeCue(
+  url,
+  startSec = 0,
+  durationSec = 3,
+  label = "YouTube cue"
+) {
+
+  const videoId =
+    getYouTubeVideoId(url);
+
+  if (!videoId) {
+
+    addLog(
+      `Unable to load YouTube cue: ${label}.`
+    );
+
+    saveState();
+    return;
+
+  }
+
+  loadYouTubeApi();
+
+  const container =
+    document.getElementById(
+      "youtubeCuePlayer"
+    );
+
+  if (!container)
+    return;
+
+  const startCue =
+    () => {
+
+      const play =
+        () => {
+
+          if (youtubeStopTimer)
+            clearTimeout(
+              youtubeStopTimer
+            );
+
+          youtubePlayer.seekTo(
+            startSec,
+            true
+          );
+
+          youtubePlayer.playVideo();
+
+          youtubeStopTimer =
+            setTimeout(
+              () => {
+
+                youtubePlayer.pauseVideo();
+
+              },
+              durationSec * 1000
+            );
+
+        };
+
+      if (
+        youtubePlayer &&
+        (
+          !youtubePlayer.getIframe ||
+          !youtubePlayer
+            .getIframe()
+            ?.isConnected
+        )
+      ) {
+
+        youtubePlayer =
+          null;
+
       }
 
-      * {
-        box-sizing: border-box;
+      if (youtubePlayer) {
+
+        youtubePlayer.loadVideoById({
+          videoId,
+          startSeconds:
+            startSec
+        });
+
+        setTimeout(
+          play,
+          350
+        );
+
       }
 
-      body {
-        min-height: 100vh;
-        margin: 0;
-        display: grid;
-        place-items: center;
-        padding: 2rem;
-        background:
-          radial-gradient(ellipse at 50% 0, rgb(59 130 246 / 18%), transparent 55%),
-          #111827;
+      else {
+
+        youtubePlayer =
+          new YT.Player(
+            "youtubeCuePlayer",
+            {
+              width:
+                "640",
+
+              height:
+                "360",
+
+              videoId,
+
+              playerVars: {
+                start:
+                  startSec,
+
+                autoplay:
+                  1,
+
+                controls:
+                  1,
+
+                modestbranding:
+                  1,
+
+                rel:
+                  0
+              },
+
+              events: {
+                onReady:
+                  (ev) => {
+
+                    ev.target.seekTo(
+                      startSec,
+                      true
+                    );
+
+                    ev.target.playVideo();
+
+                    youtubeStopTimer =
+                      setTimeout(
+                        () =>
+                          ev.target.pauseVideo(),
+                        durationSec * 1000
+                      );
+
+                  },
+
+                onError:
+                  (ev) => {
+
+                    addLog(
+                      `YouTube cue playback blocked (error ${ev.data}). Use the YouTube link as fallback: ${label}.`
+                    );
+
+                    saveState();
+
+                  }
+              }
+            }
+          );
+
       }
 
-      main {
-        width: min(100%, 42rem);
-        padding: clamp(2rem, 8vw, 5rem);
-        border: 1px solid rgb(255 255 255 / 12%);
-        border-radius: 1.5rem;
-        background: rgb(17 24 39 / 75%);
-        box-shadow: 0 2rem 6rem rgb(0 0 0 / 25%);
-      }
+    };
 
-      p {
-        color: #a5b4fc;
-        font-size: 0.8rem;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-      }
+  if (
+    window.YT &&
+    window.YT.Player
+  ) {
 
-      h1 {
-        margin: 1rem 0;
-        font-size: clamp(3rem, 10vw, 5.5rem);
-        letter-spacing: -0.07em;
-        line-height: 1;
-      }
+    youtubeApiReady =
+      true;
 
-      .description {
-        max-width: 30rem;
-        margin: 0 0 2rem;
-        color: #cbd5e1;
-        font-size: 1.125rem;
-        line-height: 1.7;
-      }
+    startCue();
 
-      a {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-        padding: 0.8rem 1.1rem;
-        border-radius: 0.7rem;
-        background: #4f46e5;
-        color: white;
-        font-weight: 650;
-        text-decoration: none;
-        transition: background 150ms ease, transform 150ms ease;
-      }
+  }
 
-      a:hover {
-        transform: translateY(-2px);
-        background: #6366f1;
-      }
+  else {
 
-      a:focus-visible {
-        outline: 3px solid #c7d2fe;
-        outline-offset: 3px;
-      }
+    const wait =
+      setInterval(
+        () => {
 
-      @media (prefers-reduced-motion: reduce) {
-        a {
-          transition: none;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <p>Project page</p>
-      <h1>Testing</h1>
-      <div class="description">A home for the Testing project. Visit the repository to explore its source.</div>
-      <a href="https://github.com/Phillip-GuoShan/Testing">
-        View on GitHub
-        <span aria-hidden="true">↗</span>
-      </a>
-    </main>
-  </body>
+          if (
+            window.YT &&
+            window.YT.Player
+          ) {
+
+            clearInterval(
+              wait
+            );
+
+            youtubeApiReady =
+              true;
+
+            startCue();
+
+          }
+
+        },
+        100
+      );
+
+  }
+
+  addLog(
+    `Played ${durationSec}s YouTube cue: ${label}.`
+  );
+
+  saveState();
+
+}
+
+
+function triggerMatchedCue(
+  freqs,
+  durationSec,
+  label
+) {
+
+  if (state.mutedCue) {
+
+    addLog(
+      `Muted cue skipped for "${label}" (Silent Sing-Along active).`
+    );
+
+    return;
+
+  }
+
+
+  addLog(
+    `Triggered matched audio cue: ${label} (${durationSec}s).`
+  );
+
+
+  playCueMelody(
+    freqs,
+    durationSec,
+    true
+  );
+
+}
+
+
+function playCueMelody(
+  freqs,
+  durationSec = 2.5,
+  broadcast = true
+) {
+
+  const ctx =
+    ensureAudio();
+
+
+  if (
+    !ctx ||
+    !Array.isArray(freqs) ||
+    freqs.length === 0
+  )
+    return;
+
+
+  const step =
+    Math.min(
+      0.55,
+      durationSec / freqs.length
+    );
+
+
+  freqs.forEach(
+    (f, i) => {
+
+      const osc =
+        ctx.createOscillator();
+
+      const gain =
+        ctx.createGain();
+
+      osc.type =
+        "triangle";
+
+      osc.frequency.value =
+        f;
+
+
+      const t0 =
+        ctx.currentTime +
+        i * step;
+
+
+      gain.gain.setValueAtTime(
+        0.001,
+        t0
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.14,
+        t0 + 0.04
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        t0 + step * 0.92
+      );
+
+
+      osc.connect(gain);
+
+      gain.connect(
+        ctx.destination
+      );
+
+
+      osc.start(t0);
+
+      osc.stop(
+        t0 + step
+      );
+
+    }
+  );
+
+
+  if (broadcast) {
+
+    channel?.postMessage({
+      type: "CUE_TONE",
+      freqs,
+      durationSec
+    });
+
+  }
+
+}
+
+
+function playSfx(
+  type,
+  broadcast = true
+) {
+
+  const ctx =
+    ensureAudio();
+
+
+  if (ctx) {
+
+    const now =
+      ctx.currentTime;
+
+    const osc =
+      ctx.createOscillator();
+
+    const gain =
+      ctx.createGain();
+
+
+    gain.gain.setValueAtTime(
+      0.14,
+      now
+    );
+
+
+    if (type === "correct") {
+
+      osc.type =
+        "sine";
+
+      osc.frequency.setValueAtTime(
+        523.25,
+        now
+      );
+
+      osc.frequency.setValueAtTime(
+        659.25,
+        now + 0.12
+      );
+
+      osc.frequency.setValueAtTime(
+        783.99,
+        now + 0.24
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + 0.55
+      );
+
+      osc.connect(gain);
+
+      gain.connect(
+        ctx.destination
+      );
+
+      osc.start(now);
+
+      osc.stop(
+        now + 0.55
+      );
+
+    }
+
+    else if (type === "wrong") {
+
+      osc.type =
+        "sawtooth";
+
+      osc.frequency.setValueAtTime(
+        190,
+        now
+      );
+
+      osc.frequency.linearRampToValueAtTime(
+        110,
+        now + 0.45
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + 0.48
+      );
+
+      osc.connect(gain);
+
+      gain.connect(
+        ctx.destination
+      );
+
+      osc.start(now);
+
+      osc.stop(
+        now + 0.48
+      );
+
+    }
+
+    else if (type === "drumroll") {
+
+      osc.type =
+        "square";
+
+      osc.frequency.setValueAtTime(
+        140,
+        now
+      );
+
+      gain.gain.setValueAtTime(
+        0.08,
+        now
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + 0.5
+      );
+
+      osc.connect(gain);
+
+      gain.connect(
+        ctx.destination
+      );
+
+      osc.start(now);
+
+      osc.stop(
+        now + 0.5
+      );
+
+    }
+
+    else {
+
+      osc.type =
+        "triangle";
+
+      osc.frequency.setValueAtTime(
+        880,
+        now
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + 0.12
+      );
+
+      osc.connect(gain);
+
+      gain.connect(
+        ctx.destination
+      );
+
+      osc.start(now);
+
+      osc.stop(
+        now + 0.12
+      );
+
+    }
+
+  }
+
+
+  if (broadcast) {
+
+    channel?.postMessage({
+      type: "SFX",
+      sfx: type
+    });
+
+  }
+
+}
+
+
+function renderAll() {
+
+  document.getElementById(
+    "potDisplay"
+  ).textContent =
+    `$${state.pot.toLocaleString()} SGD`;
+
+
+  document.getElementById(
+    "stageDisplay"
+  ).textContent =
+    `Stage ${state.stage}`;
+
+
+  document.getElementById(
+    "wagerDisplay"
+  ).textContent =
+    `$${state.wager.toLocaleString()} SGD`;
+
+
+  document.getElementById(
+    "wagerInput"
+  ).value =
+    state.wager;
+
+
+  const stageTitles = {
+
+    1:
+      "SG Drama 3s Intro Blind Guess",
+
+    2:
+      "TW Idol Drama Theme Silent Sing-Along",
+
+    3:
+      "TW Idol Drama Trivia",
+
+    4:
+      "100-Second Blind Stopwatch Challenge"
+
+  };
+
+
+  document.getElementById(
+    "stageSubtitle"
+  ).textContent =
+    stageTitles[state.stage];
+
+
+  [1,2,3,4].forEach(
+    (n) => {
+
+      document
+        .getElementById(`tab${n}`)
+        .classList.toggle(
+          "active",
+          state.stage === n
+        );
+
+    }
+  );
+
+
+  renderGMStage();
+
+  renderPlayerStage();
+
+  renderStopwatch();
+
+  renderQuestionTimer();
+
+
+  document.getElementById(
+    "logBox"
+  ).innerHTML =
+    state.logs
+      .map(
+        (l) =>
+          `<div class="log-entry">${escapeHtml(l)}</div>`
+      )
+      .join("");
+
+
+  if (
+    state.stopwatch.running &&
+    !rafId
+  ) {
+
+    tickStopwatch();
+
+  }
+
+  if (
+    state.stopwatch.running &&
+    !stopwatchIntervalId
+  ) {
+
+    stopwatchIntervalId =
+      setInterval(renderStopwatch, 100);
+
+  }
+
+  if (
+    !state.stopwatch.running &&
+    stopwatchIntervalId
+  ) {
+
+    clearInterval(stopwatchIntervalId);
+    stopwatchIntervalId = null;
+
+  }
+
+  if (
+    state.questionTimer.running &&
+    !questionTimerRafId
+  ) {
+
+    tickQuestionTimer();
+
+  }
+
+  if (
+    state.questionTimer.running &&
+    !questionTimerIntervalId
+  ) {
+
+    questionTimerIntervalId =
+      setInterval(renderQuestionTimer, 100);
+
+  }
+
+  if (
+    !state.questionTimer.running &&
+    questionTimerIntervalId
+  ) {
+
+    clearInterval(questionTimerIntervalId);
+    questionTimerIntervalId = null;
+
+  }
+
+}
+
+
+function renderQuestionTimerControls() {
+
+  return `
+    <div class="round-timer">
+      <div>
+        <div class="stat-label">Answer Round Timer</div>
+        <div class="muted">Start before the question; stop when the answer is called.</div>
+      </div>
+      <div class="controls-row">
+        <span id="gmQuestionTimerReadout" class="round-timer-value">
+          ${(
+            getQuestionTimerElapsedMs() /
+            1000
+          ).toFixed(2)}s
+        </span>
+        <button class="good" onclick="startQuestionTimer()">▶ Start</button>
+        <button class="bad" onclick="stopQuestionTimer()">⏹ Stop</button>
+        <button onclick="resetQuestionTimer()">↺ Reset</button>
+      </div>
+    </div>
+  `;
+
+}
+
+
+function renderGMStage() {
+
+  const box =
+    document.getElementById(
+      "gmStageContent"
+    );
+
+
+  if (state.stage === 1) {
+
+    box.innerHTML = `
+      ${renderQuestionTimerControls()}
+
+      <div class="controls-row" style="margin-bottom:10px;">
+
+        <button onclick="toggleMuteCue()">
+
+          ${
+            state.mutedCue
+
+              ? "🔇 Cue Muted (Tap to Unmute)"
+
+              : "🔊 Cue Active (Tap to Mute)"
+          }
+
+        </button>
+
+      </div>
+
+      <div
+        id="youtubeCuePlayer"
+        class="youtube-cue-player"
+        aria-label="YouTube cue preview"
+      ></div>
+
+      <div class="item-list">
+
+        ${STAGE_1_CUES.map(
+
+          (c, i) => `
+
+          <div class="cue-item ${
+            state.selectedIndex === i
+              ? "selected"
+              : ""
+          }">
+
+            <div class="cue-top">
+
+              <strong>
+                ${escapeHtml(c.song)}
+              </strong>
+
+              <div class="controls-row">
+
+                <button onclick="selectItem(${i})">
+                  Select
+                </button>
+
+                <button
+                  class="primary"
+                  onclick="selectItem(${i}); playYouTubeCue('${c.ytQuery}', ${c.startSec}, ${c.durationSec}, '${escapeAttr(c.song)}')"
+                >
+                  ▶ Play 3s YouTube Cue
+                </button>
+
+                <a
+                  class="yt-link"
+                  href="${c.ytQuery}"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  YouTube ↗
+                </a>
+
+              </div>
+
+            </div>
+
+            <div class="muted">
+              Source: ${escapeHtml(c.drama)} · 3-second cue starts at ${c.startSec}s · ${escapeHtml(c.lyricHint)}
+            </div>
+
+          </div>
+
+        `).join("")}
+
+      </div>
+
+    `;
+
+  }
+
+
+  else if (state.stage === 2) {
+
+    box.innerHTML = `
+      ${renderQuestionTimerControls()}
+
+      <div class="controls-row" style="margin-bottom:10px;">
+
+        <button onclick="toggleMuteCue()">
+
+          ${
+            state.mutedCue
+
+              ? "🔇 Silent Sing-Along Muted"
+
+              : "🔊 Guide Tone On (Tap to Mute for Silent Sing)"
+          }
+
+        </button>
+
+      </div>
+
+      <div
+        id="youtubeCuePlayer"
+        class="youtube-cue-player"
+        aria-label="YouTube guide preview"
+      ></div>
+
+      <div class="item-list">
+
+        ${STAGE_2_CUES.map(
+
+          (c, i) => `
+
+          <div class="cue-item ${
+            state.selectedIndex === i
+              ? "selected"
+              : ""
+          }">
+
+            <div class="cue-top">
+
+              <strong>
+                ${escapeHtml(c.song)}
+              </strong>
+
+              <div class="controls-row">
+
+                <button onclick="selectItem(${i})">
+                  Select
+                </button>
+
+                <button
+                  class="primary"
+                  onclick="selectItem(${i}); playYouTubeCue('${c.ytQuery}', ${c.startSec || 0}, 3, '${escapeAttr(c.song)}')"
+                >
+                  🎵 Play 3s Guide Cue
+                </button>
+
+                <a
+                  class="yt-link"
+                  href="${c.ytQuery}"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  YouTube ↗
+                </a>
+
+              </div>
+
+            </div>
+
+            <div class="lyric-box">
+              ${escapeHtml(c.singPrompt)}
+            </div>
+
+            <div class="muted">
+              Reference Lyric:
+              ${escapeHtml(c.fullLyric)}
+            </div>
+
+          </div>
+
+        `).join("")}
+
+      </div>
+
+    `;
+
+  }
+
+
+  else if (state.stage === 3) {
+
+    box.innerHTML = `
+      ${renderQuestionTimerControls()}
+
+      <div class="item-list">
+
+        ${STAGE_3_TRIVIA.map(
+
+          (q, i) => `
+
+          <div class="cue-item ${
+            state.selectedIndex === i
+              ? "selected"
+              : ""
+          }">
+
+            <div class="cue-top">
+
+              <strong>
+                Q${i + 1}: ${escapeHtml(q.question)}
+              </strong>
+
+              <button onclick="selectItem(${i})">
+                Push to Player
+              </button>
+
+            </div>
+
+            <div class="muted">
+              Options:
+              ${q.options
+                .map(escapeHtml)
+                .join(" · ")}
+            </div>
+
+            <div style="color:#6ee7b7; font-size:0.84rem;">
+              Answer:
+              ${escapeHtml(q.answer)}
+            </div>
+
+          </div>
+
+        `).join("")}
+
+      </div>
+
+    `;
+
+  }
+
+
+  else {
+
+    box.innerHTML = `
+
+      <div class="cue-item selected">
+
+        <div class="cue-top">
+
+          <strong>
+            100-Second Blind Stopwatch Challenge
+          </strong>
+
+          <span
+            id="gmStopwatchReadout"
+            style="font-weight:800; color:var(--accent);"
+          >
+            0.00s
+          </span>
+
+        </div>
+
+
+        <div class="muted">
+
+          Goal: Stop as close to
+          <strong>100.00s</strong>
+          as possible.
+
+        </div>
+
+
+        <div class="controls-row" style="margin-top:6px;">
+
+          <button
+            class="good"
+            onclick="startStopwatch()"
+          >
+            ▶ Start
+          </button>
+
+          <button
+            class="bad"
+            onclick="stopStopwatch()"
+          >
+            ⏹ Stop
+          </button>
+
+          <button onclick="resetStopwatch()">
+            ↺ Reset
+          </button>
+
+          <button onclick="toggleBlindStopwatch()">
+
+            ${
+              state.stopwatch.blindMode
+
+                ? "🙈 Blind Mode: ON"
+
+                : "👀 Blind Mode: OFF"
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+    `;
+
+  }
+
+}
+
+
+function renderPlayerStage() {
+
+  const label =
+    document.getElementById(
+      "pStageLabel"
+    );
+
+  const prompt =
+    document.getElementById(
+      "pPrompt"
+    );
+
+  const detail =
+    document.getElementById(
+      "pDetail"
+    );
+
+  const swWrap =
+    document.getElementById(
+      "pStopwatchWrap"
+    );
+
+  const questionTimerWrap =
+    document.getElementById(
+      "pQuestionTimerWrap"
+    );
+
+
+  swWrap.style.display =
+    state.stage === 4
+      ? "block"
+      : "none";
+
+  questionTimerWrap.style.display =
+    state.stage >= 1 && state.stage <= 3
+      ? "block"
+      : "none";
+
+
+  if (state.stage === 1) {
+
+    const cue =
+      STAGE_1_CUES[state.selectedIndex] ||
+      STAGE_1_CUES[0];
+
+
+    label.textContent =
+      "STAGE 1 · SG DRAMA 3S INTRO BLIND GUESS";
+
+
+    prompt.textContent =
+      state.revealToPlayer
+
+        ? cue.song
+
+        : "🎧 Guess the Singapore Drama Theme Song!";
+
+
+    detail.textContent =
+      state.mutedCue
+
+        ? "🔇 Audio muted by Game Master."
+
+        : `Lyric Clue: ${cue.lyricHint}`;
+
+  }
+
+
+  else if (state.stage === 2) {
+
+    const cue =
+      STAGE_2_CUES[state.selectedIndex] ||
+      STAGE_2_CUES[0];
+
+
+    label.textContent =
+      "STAGE 2 · TW IDOL DRAMA THEME SILENT SING-ALONG";
+
+
+    prompt.textContent =
+      state.revealToPlayer
+
+        ? cue.song
+
+        : "🎤 Silent Sing-Along Challenge!";
+
+
+    detail.textContent =
+      `${cue.singPrompt}${
+        state.revealToPlayer
+          ? " | Answer: " + cue.fullLyric
+          : ""
+      }`;
+
+  }
+
+
+  else if (state.stage === 3) {
+
+    const q =
+      STAGE_3_TRIVIA[state.selectedIndex] ||
+      STAGE_3_TRIVIA[0];
+
+
+    label.textContent =
+      "STAGE 3 · TW IDOL DRAMA TRIVIA";
+
+
+    prompt.textContent =
+      q.question;
+
+
+    detail.textContent =
+      `Choices: ${q.options.join(" / ")}${
+        state.revealToPlayer
+          ? " → ✅ " + q.answer
+          : ""
+      }`;
+
+  }
+
+
+  else {
+
+    label.textContent =
+      "STAGE 4 · 100-SECOND BLIND STOPWATCH";
+
+
+    prompt.textContent =
+      "⏱️ Stop at 100.00 Seconds!";
+
+
+    detail.textContent =
+      state.stopwatch.blindMode
+
+        ? "Blind mode active while running—trust your internal clock!"
+
+        : "Live timer visible.";
+
+  }
+
+}
+
+
+function escapeHtml(str) {
+
+  return String(str)
+
+    .replaceAll("&", "&amp;")
+
+    .replaceAll("<", "&lt;")
+
+    .replaceAll(">", "&gt;")
+
+    .replaceAll('"', "&quot;");
+
+}
+
+
+function escapeAttr(str) {
+
+  return String(str)
+    .replaceAll(
+      "'",
+      "\\'"
+    );
+
+}
+
+
+// Initialize view
+
+const params =
+  new URLSearchParams(
+    window.location.search
+  );
+
+
+if (
+  params.get("view") === "player"
+) {
+
+  setRole("player");
+
+}
+
+
+renderAll();
+
+</script>
+
+</body>
 </html>
