@@ -1,6 +1,7 @@
 # Testing
-Testing
+
+Birthday Cash Challenge with separate Game Master and player consoles. The Game Master controls rounds, music cues, timers, sound effects, and scoring; the pink player screen shows the wager and hint-free instructions.
 
 ## Project page
 
-After GitHub Pages is enabled for the `main` branch and root folder, the site will be available at https://phillip-guoshan.github.io/Testing/.
+https://phillip-guoshan.github.io/Testing/

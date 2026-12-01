@@ -154,7 +154,7 @@
 
     @media (min-width: 960px) {
       .main-grid.gm-mode {
-        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-columns: 1fr;
       }
     }
 
@@ -330,6 +330,251 @@
     .yt-link:hover {
       text-decoration: underline;
     }
+
+    .role-select {
+      display: grid;
+      place-items: center;
+      min-height: calc(100vh - 74px);
+      padding: 48px 20px;
+      text-align: center;
+    }
+
+    .role-select-inner {
+      width: min(100%, 760px);
+    }
+
+    .role-eyebrow {
+      color: #f9a8d4;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .role-select h1 {
+      margin: 12px 0 8px;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+    }
+
+    .role-select-copy {
+      margin: 0 auto 30px;
+      max-width: 34rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .role-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      text-align: left;
+    }
+
+    .role-card {
+      min-height: 190px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--panel);
+      text-align: left;
+      white-space: normal;
+    }
+
+    .role-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .role-card.player-choice {
+      border-color: rgba(244, 114, 182, 0.42);
+      background: linear-gradient(145deg, #fff1f7, #fce7f3);
+      color: #713f5c;
+    }
+
+    .role-card.player-choice:hover {
+      border-color: #ec4899;
+    }
+
+    .role-card-icon {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 2rem;
+    }
+
+    .role-card-title {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .role-card-copy {
+      display: block;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .player-choice .role-card-copy {
+      color: #8b5b78;
+    }
+
+    .player-shell {
+      width: min(calc(100% - 32px), 760px);
+      margin: 28px auto 60px;
+      overflow: hidden;
+      border: 1px solid #f5c7dd;
+      border-radius: 26px;
+      background: #fffafd;
+      color: #56374a;
+      box-shadow: 0 20px 60px rgba(145, 55, 101, 0.14);
+    }
+
+    .player-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 26px;
+      background: linear-gradient(120deg, #fce7f3, #fff1f7);
+      border-bottom: 1px solid #f5d2e3;
+    }
+
+    .player-brand {
+      font-size: 1.15rem;
+      font-weight: 850;
+    }
+
+    .player-brand small {
+      display: block;
+      margin-top: 4px;
+      color: #986c83;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .player-wager {
+      min-width: 140px;
+      padding: 10px 16px;
+      border: 1px solid #f3bdd6;
+      border-radius: 16px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .player-wager-label {
+      color: #986c83;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .player-wager-value {
+      margin-top: 2px;
+      color: #d9468b;
+      font-size: 1.45rem;
+      font-weight: 900;
+    }
+
+    .player-content {
+      padding: clamp(22px, 6vw, 40px);
+      text-align: center;
+    }
+
+    .player-stage-label {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #fce7f3;
+      color: #a63c72;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .player-prompt {
+      margin: 18px 0 10px;
+      color: #713f5c;
+      font-size: clamp(1.35rem, 4vw, 2rem);
+      line-height: 1.35;
+    }
+
+    .player-detail {
+      max-width: 34rem;
+      margin: 0 auto;
+      color: #8b6a7c;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .player-options {
+      display: grid;
+      gap: 10px;
+      max-width: 32rem;
+      margin: 22px auto 0;
+      text-align: left;
+    }
+
+    .player-option {
+      padding: 12px 16px;
+      border: 1px solid #f3d0e0;
+      border-radius: 14px;
+      background: #fff5fa;
+      color: #68435a;
+    }
+
+    .player-shell .stopwatch-display {
+      background: #fff1f7;
+      border-color: #f5c7dd;
+      color: #d9468b;
+    }
+
+    .player-shell .round-timer-value {
+      color: #d9468b;
+    }
+
+    .player-footer {
+      padding: 14px 26px;
+      border-top: 1px solid #f5d2e3;
+      color: #986c83;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    body.player-mode {
+      background: radial-gradient(circle at top, #ffe4f1 0%, #fff7fb 52%, #fffafd 100%);
+      color: #56374a;
+    }
+
+    body.player-mode .topbar {
+      background: rgba(255, 250, 253, 0.9);
+      border-bottom-color: #f5d2e3;
+      color: #713f5c;
+    }
+
+    body.player-mode .brand .badge {
+      background: #fce7f3;
+      color: #a63c72;
+    }
+
+    body.player-mode .topbar button {
+      border-color: #f3c6dc;
+      background: #fff;
+      color: #8d416b;
+    }
+
+    @media (max-width: 600px) {
+      .player-header {
+        padding: 18px;
+      }
+
+      .player-wager {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 
@@ -341,15 +586,34 @@
     <span class="badge">4 STAGES · SGD 500–4,000</span>
   </div>
 
-  <div class="controls-row">
-    <button id="btnViewGM" class="active" onclick="setRole('gm')">GM Console</button>
-    <button id="btnViewPlayer" onclick="setRole('player')">Player View</button>
-    <button onclick="openPlayerTab()">Pop Out Player</button>
-    <button class="bad" onclick="resetGame()">Reset ($500)</button>
+  <div id="headerControls" class="controls-row" style="display:none;">
+    <button onclick="setRole('home')">← Choose Console</button>
+    <button id="openPlayerButton" onclick="openPlayerTab()">Open Player Screen</button>
+    <button id="resetGameButton" class="bad" onclick="resetGame()">Reset Game</button>
   </div>
 </header>
 
-<section class="pot-banner">
+<section id="homePanel" class="role-select">
+  <div class="role-select-inner">
+    <div class="role-eyebrow">A little friendly competition</div>
+    <h1>Choose your console</h1>
+    <p class="role-select-copy">Pick the screen you need. The Game Master controls the rounds; the player screen keeps the instructions and wager clear.</p>
+    <div class="role-options">
+      <button class="role-card" onclick="setRole('gm')">
+        <span class="role-card-icon" aria-hidden="true">🎛️</span>
+        <span class="role-card-title">GM Console</span>
+        <span class="role-card-copy">Choose a stage, play music cues, run sound effects, and mark answers right or wrong.</span>
+      </button>
+      <button class="role-card player-choice" onclick="setRole('player')">
+        <span class="role-card-icon" aria-hidden="true">🎀</span>
+        <span class="role-card-title">Player Console</span>
+        <span class="role-card-copy">See the current round, what to do, and the wager. No answer clues are shown.</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section id="potBanner" class="pot-banner" style="display:none;">
 
   <div class="stat-card">
     <div class="stat-label">Current Cash Pot</div>
@@ -379,7 +643,7 @@
 
 </section>
 
-<main id="appContainer" class="main-grid gm-mode">
+<main id="appContainer" class="main-grid gm-mode" style="display:none;">
 
 <section id="gmPanel" class="card">
 
@@ -431,10 +695,6 @@
         ⚡ Double Pot (Cap $4,000)
       </button>
 
-      <button onclick="togglePlayerReveal()">
-        👁️ Toggle Player Answer
-      </button>
-
     </div>
 
   </div>
@@ -452,44 +712,6 @@
 
   </div>
 
-</section>
-
-
-<section id="playerPanel" class="card">
-
-  <div class="card-header">
-    <h2 class="card-title">📱 Player Screen</h2>
-    <span id="playerBadge" class="badge">LIVE</span>
-  </div>
-
-  <div class="player-stage-box">
-
-    <div class="stat-label" id="pStageLabel">
-      STAGE 1 · SG DRAMA 3S INTRO
-    </div>
-
-    <div class="player-prompt" id="pPrompt">
-      Listen to the 3-second intro and guess the drama theme!
-    </div>
-
-    <div
-      class="lyric-box"
-      id="pDetail"
-      style="text-align:left; margin-top:12px;"
-    >
-      Waiting for Game Master to trigger cue...
-    </div>
-
-    <div id="pStopwatchWrap" style="display:none;">
-      <div id="pStopwatch" class="stopwatch-display">0.00s</div>
-    </div>
-
-    <div id="pQuestionTimerWrap" style="display:none;">
-      <div id="pQuestionTimer" class="round-timer-value" style="margin:12px auto 0;">0.00s</div>
-    </div>
-
-  </div>
-
   <div style="margin-top:16px;">
     <div class="stat-label">Activity Log</div>
     <div id="logBox" class="log-box"></div>
@@ -497,6 +719,29 @@
 
 </section>
 
+</main>
+
+<main id="playerPanel" class="player-shell" style="display:none;">
+  <header class="player-header">
+    <div class="player-brand">🎀 Player Console<small>A cute little challenge — you’ve got this!</small></div>
+    <div class="player-wager">
+      <div class="player-wager-label">Your wager this stage</div>
+      <div class="player-wager-value" id="playerWagerDisplay">$100 SGD</div>
+    </div>
+  </header>
+  <section class="player-content">
+    <div class="player-stage-label" id="pStageLabel">STAGE 1</div>
+    <h1 class="player-prompt" id="pPrompt">Ready when you are!</h1>
+    <p class="player-detail" id="pDetail">Wait for the Game Master to begin the round.</p>
+    <div id="pOptions" class="player-options" style="display:none;"></div>
+    <div id="pStopwatchWrap" style="display:none;">
+      <div id="pStopwatch" class="stopwatch-display">0.00s</div>
+    </div>
+    <div id="pQuestionTimerWrap" style="display:none;">
+      <div id="pQuestionTimer" class="round-timer-value" style="margin:18px auto 0;">0.00s</div>
+    </div>
+  </section>
+  <footer class="player-footer">Listen carefully, take a breath, and have fun 🌸</footer>
 </main>
 
 <script>
@@ -686,8 +931,6 @@ const defaultState = () => ({
 
   selectedIndex: 0,
 
-  revealToPlayer: false,
-
   mutedCue: false,
 
   questionTimer: {
@@ -874,49 +1117,34 @@ function addLog(msg) {
 
 function setRole(role) {
 
-  const container =
-    document.getElementById("appContainer");
+  const isGM = role === "gm";
+  const isPlayer = role === "player";
 
-  const gmPanel =
-    document.getElementById("gmPanel");
+  document.getElementById("homePanel").style.display =
+    isGM || isPlayer ? "none" : "grid";
 
-  const playerPanel =
-    document.getElementById("playerPanel");
+  document.getElementById("potBanner").style.display =
+    isGM ? "grid" : "none";
 
-  const btnGM =
-    document.getElementById("btnViewGM");
+  document.getElementById("appContainer").style.display =
+    isGM ? "grid" : "none";
 
-  const btnPlayer =
-    document.getElementById("btnViewPlayer");
+  document.getElementById("gmPanel").style.display =
+    isGM ? "block" : "none";
 
+  document.getElementById("playerPanel").style.display =
+    isPlayer ? "block" : "none";
 
-  if (role === "player") {
+  document.getElementById("headerControls").style.display =
+    isGM || isPlayer ? "flex" : "none";
 
-    container.classList.remove("gm-mode");
+  document.getElementById("openPlayerButton").style.display =
+    isGM ? "inline-block" : "none";
 
-    gmPanel.style.display = "none";
+  document.getElementById("resetGameButton").style.display =
+    isGM ? "inline-block" : "none";
 
-    playerPanel.style.display = "block";
-
-    btnGM.classList.remove("active");
-
-    btnPlayer.classList.add("active");
-
-  }
-
-  else {
-
-    container.classList.add("gm-mode");
-
-    gmPanel.style.display = "block";
-
-    playerPanel.style.display = "block";
-
-    btnGM.classList.add("active");
-
-    btnPlayer.classList.remove("active");
-
-  }
+  document.body.classList.toggle("player-mode", isPlayer);
 
 }
 
@@ -948,9 +1176,6 @@ function selectStage(stageNum) {
   state.selectedIndex =
     0;
 
-  state.revealToPlayer =
-    false;
-
   resetQuestionTimer(false);
 
   addLog(
@@ -966,9 +1191,6 @@ function selectItem(idx) {
 
   state.selectedIndex =
     idx;
-
-  state.revealToPlayer =
-    false;
 
   resetQuestionTimer(false);
 
@@ -1066,24 +1288,6 @@ function adjustPot(mode) {
 
   }
 
-
-  saveState();
-
-}
-
-
-function togglePlayerReveal() {
-
-  state.revealToPlayer =
-    !state.revealToPlayer;
-
-  addLog(
-    `Player answer visibility: ${
-      state.revealToPlayer
-        ? "SHOWN"
-        : "HIDDEN"
-    }.`
-  );
 
   saveState();
 
@@ -2132,6 +2336,11 @@ function renderAll() {
   ).textContent =
     `$${state.wager.toLocaleString()} SGD`;
 
+  document.getElementById(
+    "playerWagerDisplay"
+  ).textContent =
+    `$${state.wager.toLocaleString()} SGD`;
+
 
   document.getElementById(
     "wagerInput"
@@ -2610,6 +2819,11 @@ function renderPlayerStage() {
       "pDetail"
     );
 
+  const options =
+    document.getElementById(
+      "pOptions"
+    );
+
   const swWrap =
     document.getElementById(
       "pStopwatchWrap"
@@ -2631,61 +2845,34 @@ function renderPlayerStage() {
       ? "block"
       : "none";
 
+  options.innerHTML = "";
+  options.style.display = "none";
+
 
   if (state.stage === 1) {
 
-    const cue =
-      STAGE_1_CUES[state.selectedIndex] ||
-      STAGE_1_CUES[0];
-
-
     label.textContent =
-      "STAGE 1 · SG DRAMA 3S INTRO BLIND GUESS";
-
+      "STAGE 1 · MUSIC ROUND";
 
     prompt.textContent =
-      state.revealToPlayer
-
-        ? cue.song
-
-        : "🎧 Guess the Singapore Drama Theme Song!";
-
+      "🎧 Name that tune!";
 
     detail.textContent =
-      state.mutedCue
-
-        ? "🔇 Audio muted by Game Master."
-
-        : `Lyric Clue: ${cue.lyricHint}`;
+      "Listen to the short music cue, then guess the song or drama. No clues are shown.";
 
   }
 
 
   else if (state.stage === 2) {
 
-    const cue =
-      STAGE_2_CUES[state.selectedIndex] ||
-      STAGE_2_CUES[0];
-
-
     label.textContent =
-      "STAGE 2 · TW IDOL DRAMA THEME SILENT SING-ALONG";
-
+      "STAGE 2 · SING-ALONG";
 
     prompt.textContent =
-      state.revealToPlayer
-
-        ? cue.song
-
-        : "🎤 Silent Sing-Along Challenge!";
-
+      "🎤 Sing the next line!";
 
     detail.textContent =
-      `${cue.singPrompt}${
-        state.revealToPlayer
-          ? " | Answer: " + cue.fullLyric
-          : ""
-      }`;
+      "Listen to the music, then sing the next line when the Game Master pauses it. No clues are shown.";
 
   }
 
@@ -2698,19 +2885,24 @@ function renderPlayerStage() {
 
 
     label.textContent =
-      "STAGE 3 · TW IDOL DRAMA TRIVIA";
-
+      "STAGE 3 · TRIVIA";
 
     prompt.textContent =
       q.question;
 
-
     detail.textContent =
-      `Choices: ${q.options.join(" / ")}${
-        state.revealToPlayer
-          ? " → ✅ " + q.answer
-          : ""
-      }`;
+      "Choose one answer and say it to the Game Master.";
+
+    options.innerHTML =
+      q.options
+        .map(
+          (option) =>
+            `<div class="player-option">${escapeHtml(option)}</div>`
+        )
+        .join("");
+
+    options.style.display =
+      "grid";
 
   }
 
@@ -2718,19 +2910,13 @@ function renderPlayerStage() {
   else {
 
     label.textContent =
-      "STAGE 4 · 100-SECOND BLIND STOPWATCH";
-
+      "STAGE 4 · TIME CHALLENGE";
 
     prompt.textContent =
-      "⏱️ Stop at 100.00 Seconds!";
-
+      "⏱️ Stop as close to 100 seconds as you can!";
 
     detail.textContent =
-      state.stopwatch.blindMode
-
-        ? "Blind mode active while running—trust your internal clock!"
-
-        : "Live timer visible.";
+      "The Game Master will start the round. Estimate the time and call stop when you think 100 seconds have passed.";
 
   }
 
