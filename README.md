@@ -23,4 +23,4 @@ The project URL and publishable key are stored in that browser's local storage. 
 
 ## Project page
 
-https://phillip-guoshan.github.io/Testing/
+https://jessieistheway.github.io/Testing/

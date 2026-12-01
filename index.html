@@ -6,16 +6,16 @@
   <title>Birthday Cash Challenge — 4-Stage GM & Player Console</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --panel: #131a2a;
-      --panel-2: #1b243b;
-      --accent: #f59e0b;
-      --accent-2: #ec4899;
-      --good: #10b981;
-      --bad: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.1);
+      --bg: #fff8f4;
+      --panel: #ffffff;
+      --panel-2: #fff0f5;
+      --accent: #b94f80;
+      --accent-2: #aa91dc;
+      --good: #55a982;
+      --bad: #d96f7f;
+      --text: #523b48;
+      --muted: #927d88;
+      --border: rgba(130, 86, 108, 0.16);
     }
 
     * { box-sizing: border-box; }
@@ -23,7 +23,7 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang SC", sans-serif;
-      background: radial-gradient(circle at top, #182238 0%, var(--bg) 60%);
+      background: radial-gradient(circle at top, #ffeaf2 0%, var(--bg) 62%);
       color: var(--text);
       min-height: 100vh;
     }
@@ -35,7 +35,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 20px;
-      background: rgba(11, 15, 25, 0.88);
+      background: rgba(255, 250, 252, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -54,7 +54,7 @@
 
     .badge {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #090d16;
+      color: #fff;
       font-size: 0.72rem;
       font-weight: 800;
       padding: 3px 8px;
@@ -79,26 +79,28 @@
       cursor: pointer;
     }
 
-    button:hover { border-color: rgba(255, 255, 255, 0.28); }
+    button:hover {
+      border-color: rgba(173, 103, 140, 0.42);
+    }
 
     button.primary {
-      background: linear-gradient(135deg, var(--accent), #f97316);
-      color: #090d16;
+      background: linear-gradient(135deg, var(--accent), #c89ce6);
+      color: #fff;
       font-weight: 700;
       border: none;
     }
 
     button.good {
-      background: rgba(16, 185, 129, 0.2);
+      background: #e9f7ef;
       border-color: var(--good);
-      color: #6ee7b7;
+      color: #397c5b;
       font-weight: 700;
     }
 
     button.bad {
-      background: rgba(239, 68, 68, 0.2);
+      background: #fff0f0;
       border-color: var(--bad);
-      color: #fca5a5;
+      color: #a64e5e;
       font-weight: 700;
     }
 
@@ -218,7 +220,7 @@
     }
 
     .lyric-box {
-      background: rgba(11, 15, 25, 0.75);
+      background: #fff7fb;
       border-left: 3px solid var(--accent-2);
       padding: 10px 12px;
       border-radius: 8px;
@@ -238,7 +240,7 @@
       text-align: center;
       padding: 18px;
       border-radius: 16px;
-      background: #090d16;
+      background: #fff;
       border: 1px solid var(--border);
       margin: 12px 0;
       color: var(--good);
@@ -258,7 +260,7 @@
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: rgba(11, 15, 25, 0.55);
+      background: #fff8fb;
     }
 
     .round-timer-value {
@@ -278,7 +280,7 @@
       overflow: hidden;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: #090d16;
+      background: #fff;
     }
 
     .youtube-cue-player:empty {
@@ -289,7 +291,7 @@
       text-align: center;
       padding: 20px 14px;
       border-radius: 14px;
-      background: linear-gradient(180deg, rgba(27, 36, 59, 0.9), rgba(11, 15, 25, 0.95));
+      background: linear-gradient(180deg, #fff1f7, #ffffff);
       border: 1px solid var(--border);
     }
 
@@ -310,7 +312,7 @@
       max-height: 180px;
       overflow-y: auto;
       font-size: 0.8rem;
-      background: #090d16;
+      background: #fff;
       border-radius: 10px;
       padding: 10px;
       border: 1px solid var(--border);
@@ -322,7 +324,7 @@
     }
 
     .yt-link {
-      color: #93c5fd;
+      color: #9c5e87;
       font-size: 0.8rem;
       text-decoration: none;
     }
@@ -341,6 +343,20 @@
 
     .role-select-inner {
       width: min(100%, 760px);
+    }
+
+    .kitten-mascot {
+      display: inline-block;
+      margin: 4px 0 10px;
+      font-size: clamp(2.6rem, 8vw, 4rem);
+      line-height: 1;
+      transform-origin: 50% 90%;
+      animation: kitten-bob 2.8s ease-in-out infinite;
+    }
+
+    @keyframes kitten-bob {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
     }
 
     .role-eyebrow {
@@ -409,7 +425,7 @@
 
     .gm-login-error {
       min-height: 1.25em;
-      color: #fca5a5;
+      color: #a64e5e;
       font-size: 0.85rem;
     }
 
@@ -502,8 +518,8 @@
     .player-flow-actions button {
       min-width: 190px;
       padding: 12px 18px;
-      border-color: #e879ad;
-      background: #ec4899;
+      border-color: var(--accent);
+      background: var(--accent);
       color: white;
       font-weight: 800;
     }
@@ -524,7 +540,7 @@
 
     .wager-picker input[type="range"] {
       width: 100%;
-      accent-color: #ec4899;
+      accent-color: var(--accent);
     }
 
     .wager-picker-value {
@@ -564,89 +580,12 @@
       line-height: 1;
     }
 
-    .result-win .result-hero {
-      animation: money-float 1.8s ease-in-out infinite alternate;
-    }
-
-    .result-win,
-    .result-loss {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .result-win::before,
-    .result-win::after,
-    .result-loss::before,
-    .result-loss::after {
-      position: absolute;
-      z-index: 0;
-      pointer-events: none;
-      font-size: 2rem;
-      animation: result-fly 2.4s ease-in-out infinite;
-    }
-
-    .result-win::before {
-      content: "💸";
-      left: 12%;
-      bottom: 10%;
-    }
-
-    .result-win::after {
-      content: "💰";
-      right: 12%;
-      bottom: 8%;
-      animation-delay: 0.8s;
-    }
-
-    .result-loss::before {
-      content: "😢";
-      left: 12%;
-      bottom: 10%;
-    }
-
-    .result-loss::after {
-      content: "💧";
-      right: 12%;
-      bottom: 8%;
-      animation-delay: 0.8s;
-    }
-
-    .result-hero,
-    .result-win h2,
-    .result-win p,
-    .result-loss h2,
-    .result-loss p {
-      position: relative;
-      z-index: 1;
-    }
-
-    .result-loss .result-hero {
-      animation: sad-float 1.8s ease-in-out infinite alternate;
-    }
-
-    @keyframes money-float {
-      from { transform: translateY(8px) rotate(-8deg) scale(0.94); }
-      to { transform: translateY(-12px) rotate(8deg) scale(1.08); }
-    }
-
-    @keyframes sad-float {
-      from { transform: translateY(-7px) rotate(7deg); }
-      to { transform: translateY(10px) rotate(-7deg); }
-    }
-
-    @keyframes result-fly {
-      0% { opacity: 0; transform: translate(-12px, 30px) rotate(-20deg) scale(0.7); }
-      25% { opacity: 1; }
-      100% { opacity: 0; transform: translate(20px, -100px) rotate(22deg) scale(1.2); }
+    .result-hero {
+      animation: kitten-bob 2.8s ease-in-out infinite;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .result-win .result-hero,
-      .result-loss .result-hero,
-      .result-win::before,
-      .result-win::after,
-      .result-loss::before,
-      .result-loss::after {
+      .result-hero {
         animation: none;
       }
     }
@@ -694,7 +633,7 @@
       padding: 24px;
       border: 1px solid var(--border);
       border-radius: 20px;
-      background: var(--panel);
+      background: #fff;
       text-align: left;
       white-space: normal;
     }
@@ -702,6 +641,7 @@
     .role-card:hover {
       transform: translateY(-3px);
       border-color: var(--accent);
+      box-shadow: 0 12px 28px rgba(173, 103, 140, 0.12);
     }
 
     .role-card.player-choice {
@@ -711,7 +651,7 @@
     }
 
     .role-card.player-choice:hover {
-      border-color: #ec4899;
+      border-color: var(--accent);
     }
 
     .role-card-icon {
@@ -764,6 +704,18 @@
     .player-brand {
       font-size: 1.15rem;
       font-weight: 850;
+    }
+
+    .player-brand .kitten-mascot {
+      margin: 0 8px 0 0;
+      font-size: 1.8rem;
+      vertical-align: middle;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kitten-mascot {
+        animation: none;
+      }
     }
 
     .player-brand small {
@@ -886,8 +838,68 @@
     }
 
     @media (max-width: 600px) {
+      .topbar {
+        padding: 10px 12px;
+      }
+
+      .brand {
+        width: 100%;
+        justify-content: center;
+        font-size: 0.96rem;
+      }
+
+      .brand .badge {
+        display: none;
+      }
+
+      #headerControls {
+        width: 100%;
+        justify-content: center;
+      }
+
+      #headerControls button {
+        flex: 1 1 120px;
+      }
+
+      .role-select {
+        min-height: calc(100vh - 60px);
+        padding: 24px 12px;
+      }
+
+      .role-options {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .role-card {
+        min-height: 0;
+        padding: 16px;
+      }
+
       .player-header {
-        padding: 18px;
+        padding: 14px 16px;
+      }
+
+      .player-shell {
+        width: calc(100% - 20px);
+        margin: 10px auto 24px;
+      }
+
+      .player-content {
+        padding: 14px;
+      }
+
+      .player-flow-card {
+        padding: 16px;
+      }
+
+      .player-flow-card ol {
+        padding-left: 1.2rem;
+      }
+
+      .player-flow-actions button {
+        width: 100%;
+        min-width: 0;
       }
 
       .player-wager {
@@ -916,19 +928,20 @@
 
 <section id="homePanel" class="role-select">
   <div class="role-select-inner">
-    <div class="role-eyebrow">A little friendly competition</div>
-    <h1>Choose your console</h1>
-    <p class="role-select-copy">Pick the screen you need. The Game Master controls the rounds; the player screen keeps the instructions and wager clear.</p>
+    <span class="kitten-mascot" aria-hidden="true">🐱</span>
+    <div class="role-eyebrow">Birthday game</div>
+    <h1>Pick a screen</h1>
+    <p class="role-select-copy">The host runs the game. The player follows along and chooses a wager.</p>
     <div class="role-options">
       <button class="role-card" onclick="requestGMLogin()">
         <span class="role-card-icon" aria-hidden="true">🎛️</span>
         <span class="role-card-title">GM Console</span>
-        <span class="role-card-copy">Play each cue, present trivia, grade answers, and run sound effects as the player progresses.</span>
+        <span class="role-card-copy">Play the music, ask the questions, and keep score.</span>
       </button>
       <button class="role-card player-choice" onclick="setRole('player')">
         <span class="role-card-icon" aria-hidden="true">🎀</span>
         <span class="role-card-title">Player Console</span>
-        <span class="role-card-copy">Learn how to play, choose a wager for each stage, and follow your progress.</span>
+        <span class="role-card-copy">Read the rules, choose a wager, and follow each round.</span>
       </button>
     </div>
     <div style="margin-top:20px;">
@@ -940,8 +953,8 @@
 
 <section id="gmLoginPanel" class="gm-login-panel" style="display:none;">
   <div class="gm-login-card">
-    <h1>🎛️ Game Master login</h1>
-    <p>Enter the Game Master code to open the control console.</p>
+    <h1>🎛️ Host sign-in</h1>
+    <p>Enter the 4-digit host code.</p>
     <form class="gm-login-form" onsubmit="unlockGMConsole(event)">
       <label for="gmLoginCode">Login code</label>
       <input
@@ -957,7 +970,7 @@
       <div id="gmLoginError" class="gm-login-error" role="alert"></div>
       <div class="gm-login-actions">
         <button type="button" onclick="setRole('home')">Cancel</button>
-        <button type="submit" class="primary">Unlock console</button>
+        <button type="submit" class="primary">Open host console</button>
       </div>
     </form>
   </div>
@@ -1004,7 +1017,7 @@
 
   <div class="stat-card">
     <div class="stat-label">Sync Status</div>
-    <div class="stat-value" id="syncStatus" style="font-size:1.05rem; color:#6ee7b7;">
+    <div class="stat-value" id="syncStatus" style="font-size:1.05rem; color:var(--good);">
       Live Sync Ready
     </div>
     <div class="stat-sub" id="gmSyncStatus">Same-browser sync</div>
@@ -1018,7 +1031,7 @@
 
   <div class="card-header">
 
-    <h2 class="card-title">🎛️ Game Master Control Deck</h2>
+    <h2 class="card-title">🎛️ Host controls</h2>
 
     <div class="muted">Current wager: <strong id="gmWagerDisplay">$100 SGD</strong></div>
 
@@ -1028,7 +1041,7 @@
 
   <div style="margin-top:16px;">
 
-    <div class="stat-label">Host Sound Effects (Web Audio SFX)</div>
+    <div class="stat-label">Sound effects</div>
 
     <div class="sfx-grid">
       <button onclick="playSfx('drumroll')">🥁 Drumroll</button>
@@ -1050,7 +1063,7 @@
 
 <main id="playerPanel" class="player-shell" style="display:none;">
   <header class="player-header">
-    <div class="player-brand">🎀 Player Console<small>A cute little challenge — you’ve got this!</small></div>
+    <div class="player-brand"><span class="kitten-mascot" aria-hidden="true">🐱</span>Player<small>Birthday Cash Challenge</small></div>
     <div class="player-wager">
       <div class="player-wager-label">Current cash pot</div>
       <div class="player-wager-value" id="playerPotDisplay">$500 SGD</div>
@@ -1061,7 +1074,7 @@
   </section>
   <footer class="player-footer">
     <span id="playerSyncStatus">Same-browser sync</span>
-    <span> · Listen carefully, take a breath, and have fun 🌸</span>
+    <span> · Good luck! 🐾</span>
   </footer>
 </main>
 
@@ -1083,24 +1096,24 @@ const STAGE_4_TOLERANCE_MS = 2000;
 
 const STAGE_DETAILS = {
   1: {
-    title: "Stage 1 · Theme-song guessing",
-    instruction: "The GM plays three short music cues. After each cue, say the song title or the drama it belongs to. No clues will be shown on your screen. The GM records each answer.",
-    example: "Example: If you hear a short theme tune from a show, tell the GM the song title or show name you think it is. This is only an example, not a quiz clue."
+    title: "Stage 1 · Guess the theme song",
+    instruction: "Listen to each short cue. Guess the song or the show.",
+    example: "You can answer with the song title or drama name."
   },
   2: {
-    title: "Stage 2 · Silent sing-along",
-    instruction: "The GM plays three music cues. Listen to each one, then sing the next part when asked. The GM decides whether each response is correct.",
-    example: "Example: The music pauses during a familiar song; continue singing the next part from memory. No lyrics or answer clues are displayed."
+    title: "Stage 2 · Sing the next line",
+    instruction: "Listen to the song cue, then sing the next part when the host asks.",
+    example: "Sing from memory; lyrics won't appear on screen."
   },
   3: {
     title: "Stage 3 · Drama trivia",
-    instruction: "The GM will present three trivia questions, one at a time, with answer choices. Choose an answer and tell the GM. The GM records whether it is correct.",
-    example: "Example: “Which planet is called the Red Planet?” Choose one of the displayed choices. That example is not part of the quiz."
+    instruction: "Answer three drama questions. Pick one of the choices each time.",
+    example: "Tell the host which answer you choose."
   },
   4: {
-    title: "Stage 4 · 100-second challenge",
-    instruction: "The GM starts the stopwatch. Estimate 100 seconds without watching the timer, then tell the GM when to stop it. You win if the recorded time is within 2 seconds of 100.",
-    example: "Example: Any stop time from 98.00 to 102.00 seconds counts as a win."
+    title: "Stage 4 · Stop at 100 seconds",
+    instruction: "Try to stop the timer as close to 100 seconds as you can.",
+    example: "Any time from 98 to 102 seconds wins."
   }
 };
 
@@ -1331,6 +1344,12 @@ const defaultState = () => ({
 
 
 let state = loadState();
+
+state.wager =
+  Math.min(
+    state.wager,
+    getMaxWager(state.pot)
+  );
 const urlParams = new URLSearchParams(window.location.search);
 const requestedRoomId = urlParams.get("room");
 if (requestedRoomId && /^[a-zA-Z0-9-]{8,80}$/.test(requestedRoomId)) {
@@ -1521,6 +1540,12 @@ function applyRemoteState(remoteState) {
     ...defaultState(),
     ...remoteState
   };
+
+  state.wager =
+    Math.min(
+      state.wager,
+      getMaxWager(state.pot)
+    );
 
   localStorage.setItem(
     STORAGE_KEY,
@@ -1987,16 +2012,34 @@ function continuePlayerFlow() {
 }
 
 
+function getMaxWager(pot = state.pot) {
+
+  return Math.max(
+    50,
+    Math.min(
+      2000,
+      Math.floor(pot / 50) * 50
+    )
+  );
+
+}
+
+
 function updateWager(value) {
 
   if (state.phase !== "wager")
     return;
 
-  const parsed = Number(value);
+  const parsed =
+    Number(value);
+
+  const maxWager =
+    getMaxWager();
+
   state.wager = Math.max(
     50,
     Math.min(
-      2000,
+      maxWager,
       Math.round((Number.isFinite(parsed) ? parsed : 100) / 50) * 50
     )
   );
@@ -2025,6 +2068,12 @@ function startStage() {
     clearTimeout(wagerSyncTimeout);
     wagerSyncTimeout = null;
   }
+
+  state.wager =
+    Math.min(
+      state.wager,
+      getMaxWager()
+    );
 
   state.answers[state.stage - 1] = [];
   state.questionIndex = 0;
@@ -2118,6 +2167,11 @@ function settleStage(won, details) {
     potAfter: state.pot,
     ...details
   };
+  state.wager =
+    Math.min(
+      state.wager,
+      getMaxWager(state.pot)
+    );
   state.phase = "result";
   state.questionVisible = false;
 
@@ -3493,7 +3547,7 @@ function renderGMStage() {
                 .join(" · ")}
             </div>
 
-            <div style="color:#6ee7b7; font-size:0.84rem;">
+            <div style="color:var(--good); font-size:0.84rem;">
               Answer:
               ${escapeHtml(q.answer)}
             </div>
@@ -3732,7 +3786,7 @@ function renderGMFlow() {
     box.innerHTML = `
       <div class="gm-round-card">
         <h3>Waiting for the player to begin</h3>
-        <p>Ask the player to open the shared link and read the game overview. Their instructions, wager and progress will sync here.</p>
+        <p>Ask the player to open their link. Their wager and progress will show here.</p>
         <div class="muted">Room: ${escapeHtml(state.roomId)}</div>
       </div>
     `;
@@ -3817,7 +3871,7 @@ function renderGMFlow() {
     questionMarkup = `
       <p><strong>${escapeHtml(question.question)}</strong></p>
       <p>Options: ${question.options.map(escapeHtml).join(" · ")}</p>
-      <p style="color:#6ee7b7;">Answer: ${escapeHtml(question.answer)}</p>
+      <p style="color:var(--good);">Answer: ${escapeHtml(question.answer)}</p>
       <div class="gm-round-actions">
         <button onclick="showCurrentQuestion()" ${state.questionVisible ? "disabled" : ""}>📣 Show question to player</button>
       </div>
@@ -3858,19 +3912,18 @@ function renderPlayerFlow() {
 
   if (state.phase === "welcome") {
     box.innerHTML = `
-      <div class="player-stage-label">WELCOME · HOW TO PLAY</div>
+      <div class="player-stage-label">HOW TO PLAY</div>
       <div class="player-flow-card" style="margin-top:20px;">
-        <h2>The game, from start to finish</h2>
-        <p>Play four stages with the Game Master. Before each stage, read its instructions and example, then choose your wager. Your wager is settled once at the end of that stage.</p>
+        <h2>Four stages. One cash pot.</h2>
+        <p>Choose a wager before each stage. The host keeps score.</p>
         <ol>
-          <li>Stages 1–3 each have three questions. The GM records each answer; get at least 2 out of 3 correct to win that stage.</li>
-          <li>Stage 4 is a 100-second timing challenge. Stop within 2 seconds of 100 to win.</li>
-          <li>Choose a wager from $50 to $2,000 SGD in $50 steps before every stage.</li>
-          <li>A stage win adds your wager to the cash pot; a loss subtracts it. The pot stays between $500 and $4,000 SGD.</li>
+          <li>Get 2 of 3 right in Stages 1–3 to win.</li>
+          <li>Stop between 98 and 102 seconds in Stage 4.</li>
+          <li>Win: add your wager. Lose: subtract it.</li>
         </ol>
-        <p>The GM runs the questions and records results. Your screen will show the round instructions, your wager, and the result—never hidden music clues or answers.</p>
+        <p>The pot stays between $500 and $4,000 SGD.</p>
       </div>
-      ${nextButton("Next · Stage 1 instructions →", "continuePlayerFlow()")}
+      ${nextButton("Start · Stage 1 →", "continuePlayerFlow()")}
     `;
     return;
   }
@@ -3884,9 +3937,9 @@ function renderPlayerFlow() {
         <h2>${escapeHtml(details.title)}</h2>
         <p>${escapeHtml(details.instruction)}</p>
         <div class="flow-example"><strong>Example</strong><br>${escapeHtml(details.example)}</div>
-        <p>After this, choose how much to wager for Stage ${state.stage}.</p>
+        <p>Next, choose your wager.</p>
       </div>
-      ${nextButton("Next · Choose my wager →", "continuePlayerFlow()")}
+      ${nextButton("Choose wager →", "continuePlayerFlow()")}
     `;
     return;
   }
@@ -3895,15 +3948,16 @@ function renderPlayerFlow() {
     box.innerHTML = `
       <div class="player-stage-label">STAGE ${state.stage} · SET YOUR WAGER</div>
       <div class="player-flow-card" style="margin-top:20px; text-align:center;">
-        <h2>How much would you like to wager?</h2>
-        <p>Your wager will be added to the pot if you win this stage, or subtracted if you lose.</p>
+        <h2>Choose your wager</h2>
+        <p>You can wager up to the cash in your pot.</p>
         <div class="wager-picker">
-          <label for="wagerPicker">Choose $50–$2,000 SGD in $50 steps</label>
-          <input id="wagerPicker" type="range" min="50" max="2000" step="50" value="${state.wager}" oninput="updateWager(this.value)">
-          <div id="wagerPickerValue" class="wager-picker-value">$${state.wager.toLocaleString()} SGD</div>
+          <label for="wagerPicker">Pick an amount ($50 steps)</label>
+          <input id="wagerPicker" type="range" min="50" max="${getMaxWager()}" step="50" value="${Math.min(state.wager, getMaxWager())}" oninput="updateWager(this.value)" aria-describedby="wagerPickerLimit">
+          <div id="wagerPickerValue" class="wager-picker-value">$${Math.min(state.wager, getMaxWager()).toLocaleString()} SGD</div>
+          <div id="wagerPickerLimit" class="muted">Maximum: $${getMaxWager().toLocaleString()} SGD</div>
         </div>
       </div>
-      ${nextButton("Lock wager · Listen to the GM →", "startStage()")}
+      ${nextButton("Lock wager", "startStage()")}
     `;
     return;
   }
@@ -3918,16 +3972,16 @@ function renderPlayerFlow() {
     let activeContent = `
       <div class="player-flow-card" style="margin-top:20px; text-align:center;">
         <div class="round-progress">${roundLabel}</div>
-        <h2>${state.stage === 4 ? "⏱️ The 100-second challenge is live!" : "🎧 Listen to the GM now"}</h2>
+        <h2>${state.stage === 4 ? "⏱️ Timer is running" : "🎧 Your turn"}</h2>
         <p>${state.stage === 4
           ? "Estimate 100 seconds and tell the GM when to stop the timer. Your screen stays blind while the timer runs."
           : state.stage === 3 && state.questionVisible
             ? "Choose an answer and tell the GM."
-            : "The GM is playing or presenting this question. Listen carefully and answer aloud."}</p>
+            : "Listen to the host, then answer aloud."}</p>
         <p><strong>Your stage wager: $${state.wager.toLocaleString()} SGD</strong></p>
         ${state.stage === 3 && state.questionVisible ? renderVisibleTriviaQuestion() : ""}
         ${state.stage === 4 ? `<div id="pStopwatch" class="stopwatch-display">${escapeHtml(formatStopwatchText())}</div>` : ""}
-        ${state.stage < 4 ? `<p>${results.filter(Boolean).length} correct so far · Need 2 of 3 to win.</p>` : ""}
+        ${state.stage < 4 ? `<p>${results.filter(Boolean).length}/3 correct · 2 to win</p>` : ""}
       </div>
     `;
     box.innerHTML = `
@@ -3952,16 +4006,16 @@ function renderPlayerFlow() {
     box.innerHTML = `
       <div class="player-stage-label">STAGE ${state.stage} · RESULT</div>
       <div class="player-flow-card ${won ? "result-win" : "result-loss"}" style="margin-top:20px; text-align:center;">
-        <div class="result-hero" aria-hidden="true">${won ? "💸✨💰" : "😢💧😢"}</div>
+        <div class="result-hero" aria-hidden="true">${won ? "😸" : "😿"}</div>
         <h2>${won ? "You won this stage!" : "You lost this stage"}</h2>
         <p>${escapeHtml(score)}</p>
-        <p>${won ? "Cash flying your way!" : "A little setback—there are more stages ahead."}</p>
+        <p>${won ? "Nice work!" : "Not this time. Keep going!"}</p>
         <p><strong>Wager:</strong> $${result.wager.toLocaleString()} SGD · <strong>Pot:</strong> $${result.potBefore.toLocaleString()} → $${result.potAfter.toLocaleString()} SGD (${potChange >= 0 ? "+" : ""}$${potChange.toLocaleString()})</p>
       </div>
       ${nextButton(
         state.stage < STAGE_COUNT
-          ? `Next · Stage ${state.stage + 1} instructions →`
-          : "See final game result →",
+          ? `Next stage →`
+          : "Final result →",
         "continuePlayerFlow()"
       )}
     `;
@@ -3972,9 +4026,9 @@ function renderPlayerFlow() {
     <div class="player-stage-label">GAME COMPLETE</div>
     <div class="player-flow-card" style="margin-top:20px; text-align:center;">
       <div class="result-hero" aria-hidden="true">🎉</div>
-      <h2>That’s the whole game!</h2>
+      <h2>Game complete!</h2>
       <p>Your final cash pot is <strong>$${state.pot.toLocaleString()} SGD</strong>.</p>
-      <p>Ask the Game Master to reset the game when you’re ready for another round.</p>
+      <p>Ask the host to reset the game for another round.</p>
     </div>
   `;
 
