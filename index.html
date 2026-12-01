@@ -1089,6 +1089,10 @@ let gmAuthenticated = false;
 const CHANNEL_NAME = "bday_cash_challenge_v5";
 const STORAGE_KEY = "bday_cash_challenge_state_v5";
 const SUPABASE_CONFIG_KEY = "bday_cash_challenge_supabase_config_v1";
+const PUBLIC_SUPABASE_CONFIG = {
+  url: "https://awmykhcfvuujvnocezwb.supabase.co",
+  anonKey: "sb_publishable_h-n4Wwc2uouEq92eVWVkSg_an5ZlwRs"
+};
 const STAGE_COUNT = 4;
 const QUESTIONS_PER_STAGE = 3;
 const STAGE_4_TARGET_MS = 100000;
@@ -1727,17 +1731,17 @@ function connectRealtime(config) {
 function initializeRealtime() {
 
   try {
-    const config =
+    const savedConfig =
       JSON.parse(
         localStorage.getItem(SUPABASE_CONFIG_KEY) || "null"
       );
+    const config =
+      savedConfig?.url && savedConfig?.anonKey
+        ? savedConfig
+        : PUBLIC_SUPABASE_CONFIG;
 
-    if (config?.url && config?.anonKey) {
-      updateSyncStatus("Connecting to Supabase Realtime…");
-      connectRealtime(config);
-    } else {
-      updateSyncStatus("Supabase not configured · same-browser sync only");
-    }
+    updateSyncStatus("Connecting to Supabase Realtime…");
+    connectRealtime(config);
 
   } catch (error) {
     updateSyncStatus(`Could not read Supabase settings: ${error.message}`);
@@ -1757,9 +1761,13 @@ function openSyncSetup() {
   document.getElementById("headerControls").style.display = "none";
 
   try {
-    const config = JSON.parse(
+    const savedConfig = JSON.parse(
       localStorage.getItem(SUPABASE_CONFIG_KEY) || "null"
     );
+    const config =
+      savedConfig?.url && savedConfig?.anonKey
+        ? savedConfig
+        : PUBLIC_SUPABASE_CONFIG;
     if (config) {
       document.getElementById("supabaseUrl").value = config.url || "";
       document.getElementById("supabaseAnonKey").value = config.anonKey || "";

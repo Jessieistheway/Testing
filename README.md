@@ -6,20 +6,19 @@ The Game Master console has a login-code screen. Because this is a public static
 
 ## Running a game
 
-1. Open the site on the Game Master's device, enter the GM code, and choose **Open Player Screen** or **Copy Player Link**.
-2. The player reads the game overview, then the current stage's instructions and example, chooses a wager, and starts the stage.
-3. For stages 1–3, the GM plays or presents three questions and records each answer. Two correct answers wins the stage. For stage 4, stopping between 98 and 102 seconds wins.
-4. The wager is settled once per stage. The player advances to the next stage from the result screen.
+1. Open the site on the Game Master's device and choose **GM Console**.
+2. Use **Copy Player Link** and open that link on the player's device.
+3. The player reads the stage instructions, chooses a wager, and starts the stage.
+4. For Stages 1–3, the GM presents three questions and records each answer. Two correct answers wins the stage. For Stage 4, stopping between 98 and 102 seconds wins.
+5. The wager is settled once per stage. The player advances from the result screen.
 
 ## Connecting separate devices
 
-Same-browser tabs synchronize locally. To connect separate devices:
+The app is preconfigured to use Supabase Realtime. The game does not need database tables or the database password. Both devices connect to the same project automatically; the player link pairs them by room ID.
 
-1. Create a Supabase project at https://supabase.com/dashboard. Realtime is used for transient game-state broadcasts; this app does not require a database table.
-2. In the app, choose **Connect Devices** and enter the project's HTTPS URL and **publishable** (or legacy `anon`) key. Repeat on the other device using the same project.
-3. On the GM device, use **Copy Player Link** and open that link on the player device. The link carries the room ID that pairs the consoles.
+The publishable key is embedded in the public page and is intended for browser use. Never put a Supabase secret or service-role key in the page. Game state is sent over a public Realtime room, so anyone with the room link can join; do not use it for sensitive information.
 
-The project URL and publishable key are stored in that browser's local storage. Never enter a Supabase service-role/secret key. The Realtime room is public to anyone with its link, and the GM code is visible to visitors of this public static site; neither is secure authentication.
+The **Connect Devices** panel can override the project settings for a browser. Use the same Project URL and publishable key on both devices if you change the defaults.
 
 ## Project page
 
