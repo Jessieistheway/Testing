@@ -413,6 +413,268 @@
       font-size: 0.85rem;
     }
 
+    .sync-setup-card {
+      width: min(100%, 520px);
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .sync-setup-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+    }
+
+    .sync-setup-card p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .sync-form {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .sync-form input {
+      width: 100%;
+    }
+
+    .sync-form label {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .sync-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .player-flow-card {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: clamp(20px, 5vw, 36px);
+      border: 1px solid #f3d0e0;
+      border-radius: 22px;
+      background: white;
+      text-align: left;
+    }
+
+    .player-flow-card h2 {
+      margin: 0 0 12px;
+      color: #713f5c;
+      font-size: clamp(1.35rem, 4vw, 1.8rem);
+    }
+
+    .player-flow-card p,
+    .player-flow-card li {
+      color: #76566a;
+      line-height: 1.65;
+    }
+
+    .player-flow-card ul,
+    .player-flow-card ol {
+      padding-left: 1.4rem;
+    }
+
+    .flow-example {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border: 1px solid #f5d2e3;
+      border-radius: 14px;
+      background: #fff5fa;
+      color: #76566a;
+      line-height: 1.55;
+    }
+
+    .player-flow-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 22px auto 0;
+    }
+
+    .player-flow-actions button {
+      min-width: 190px;
+      padding: 12px 18px;
+      border-color: #e879ad;
+      background: #ec4899;
+      color: white;
+      font-weight: 800;
+    }
+
+    .player-flow-actions button.secondary {
+      border-color: #f3c6dc;
+      background: white;
+      color: #8d416b;
+    }
+
+    .wager-picker {
+      display: grid;
+      gap: 14px;
+      max-width: 420px;
+      margin: 22px auto 0;
+      text-align: left;
+    }
+
+    .wager-picker input[type="range"] {
+      width: 100%;
+      accent-color: #ec4899;
+    }
+
+    .wager-picker-value {
+      color: #d9468b;
+      font-size: 2rem;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .round-progress {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #fce7f3;
+      color: #a63c72;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .answer-choice {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .answer-choice > div {
+      padding: 10px 14px;
+      border: 1px solid #f3d0e0;
+      border-radius: 12px;
+      background: #fff5fa;
+    }
+
+    .result-hero {
+      margin: 14px 0;
+      font-size: clamp(3rem, 14vw, 6rem);
+      line-height: 1;
+    }
+
+    .result-win .result-hero {
+      animation: money-float 1.8s ease-in-out infinite alternate;
+    }
+
+    .result-win,
+    .result-loss {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-win::before,
+    .result-win::after,
+    .result-loss::before,
+    .result-loss::after {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      font-size: 2rem;
+      animation: result-fly 2.4s ease-in-out infinite;
+    }
+
+    .result-win::before {
+      content: "💸";
+      left: 12%;
+      bottom: 10%;
+    }
+
+    .result-win::after {
+      content: "💰";
+      right: 12%;
+      bottom: 8%;
+      animation-delay: 0.8s;
+    }
+
+    .result-loss::before {
+      content: "😢";
+      left: 12%;
+      bottom: 10%;
+    }
+
+    .result-loss::after {
+      content: "💧";
+      right: 12%;
+      bottom: 8%;
+      animation-delay: 0.8s;
+    }
+
+    .result-hero,
+    .result-win h2,
+    .result-win p,
+    .result-loss h2,
+    .result-loss p {
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-loss .result-hero {
+      animation: sad-float 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes money-float {
+      from { transform: translateY(8px) rotate(-8deg) scale(0.94); }
+      to { transform: translateY(-12px) rotate(8deg) scale(1.08); }
+    }
+
+    @keyframes sad-float {
+      from { transform: translateY(-7px) rotate(7deg); }
+      to { transform: translateY(10px) rotate(-7deg); }
+    }
+
+    @keyframes result-fly {
+      0% { opacity: 0; transform: translate(-12px, 30px) rotate(-20deg) scale(0.7); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translate(20px, -100px) rotate(22deg) scale(1.2); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .result-win .result-hero,
+      .result-loss .result-hero,
+      .result-win::before,
+      .result-win::after,
+      .result-loss::before,
+      .result-loss::after {
+        animation: none;
+      }
+    }
+
+    .gm-round-card {
+      margin: 16px 0;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel-2);
+    }
+
+    .gm-round-card h3 {
+      margin: 0 0 12px;
+    }
+
+    .gm-round-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .sync-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .gm-login-actions {
       display: flex;
       justify-content: flex-end;
@@ -646,6 +908,8 @@
   <div id="headerControls" class="controls-row" style="display:none;">
     <button onclick="setRole('home')">← Choose Console</button>
     <button id="openPlayerButton" onclick="openPlayerTab()">Open Player Screen</button>
+    <button id="sharePlayerButton" onclick="copyPlayerLink()">Copy Player Link</button>
+    <button onclick="openSyncSetup()">Connect Devices</button>
     <button id="resetGameButton" class="bad" onclick="resetGame()">Reset Game</button>
   </div>
 </header>
@@ -659,13 +923,17 @@
       <button class="role-card" onclick="requestGMLogin()">
         <span class="role-card-icon" aria-hidden="true">🎛️</span>
         <span class="role-card-title">GM Console</span>
-        <span class="role-card-copy">Choose a stage, play music cues, run sound effects, and mark answers right or wrong.</span>
+        <span class="role-card-copy">Play each cue, present trivia, grade answers, and run sound effects as the player progresses.</span>
       </button>
       <button class="role-card player-choice" onclick="setRole('player')">
         <span class="role-card-icon" aria-hidden="true">🎀</span>
         <span class="role-card-title">Player Console</span>
-        <span class="role-card-copy">See the current round, what to do, and the wager. No answer clues are shown.</span>
+        <span class="role-card-copy">Learn how to play, choose a wager for each stage, and follow your progress.</span>
       </button>
+    </div>
+    <div style="margin-top:20px;">
+      <button onclick="openSyncSetup()">Connect GM and player devices</button>
+      <div id="homeSyncStatus" class="sync-status" style="margin-top:10px;">Same-browser sync is available. Connect Supabase for separate devices.</div>
     </div>
   </div>
 </section>
@@ -695,6 +963,25 @@
   </div>
 </section>
 
+<section id="syncSetupPanel" class="gm-login-panel" style="display:none;">
+  <div class="sync-setup-card">
+    <h1>🔗 Connect devices</h1>
+    <p>For GM/player sync across devices, create a Supabase project and enter its Project URL and publishable (anon) key on both devices. Never use a service-role key here.</p>
+    <form class="sync-form" onsubmit="saveRealtimeConfig(event)">
+      <label for="supabaseUrl">Supabase Project URL</label>
+      <input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url" required>
+      <label for="supabaseAnonKey">Publishable (anon) key</label>
+      <input id="supabaseAnonKey" type="password" placeholder="sb_publishable_…" autocomplete="off" required>
+      <div id="syncSetupError" class="gm-login-error" role="alert"></div>
+      <div class="sync-form-actions">
+        <button type="button" onclick="closeSyncSetup()">Cancel</button>
+        <button type="submit" class="primary">Connect</button>
+      </div>
+    </form>
+    <p class="sync-status">The public key is stored in this browser only. Use the same Supabase project on both devices. The live room link pairs the consoles.</p>
+  </div>
+</section>
+
 <section id="potBanner" class="pot-banner" style="display:none;">
 
   <div class="stat-card">
@@ -712,7 +999,7 @@
   <div class="stat-card">
     <div class="stat-label">Wager / Stake</div>
     <div class="stat-value" id="wagerDisplay">$100 SGD</div>
-    <div class="stat-sub">Adjust per question or stage</div>
+    <div class="stat-sub">Player chooses before each stage</div>
   </div>
 
   <div class="stat-card">
@@ -720,7 +1007,7 @@
     <div class="stat-value" id="syncStatus" style="font-size:1.05rem; color:#6ee7b7;">
       Live Sync Ready
     </div>
-    <div class="stat-sub">BroadcastChannel + LocalStorage</div>
+    <div class="stat-sub" id="gmSyncStatus">Same-browser sync</div>
   </div>
 
 </section>
@@ -733,53 +1020,11 @@
 
     <h2 class="card-title">🎛️ Game Master Control Deck</h2>
 
-    <div class="controls-row">
-      <label class="muted">Wager ($):</label>
+    <div class="muted">Current wager: <strong id="gmWagerDisplay">$100 SGD</strong></div>
 
-      <input
-        id="wagerInput"
-        type="number"
-        min="50"
-        max="2000"
-        step="50"
-        value="100"
-        style="width:86px"
-        onchange="updateWager(this.value)"
-      />
-    </div>
-
-  </div>
-
-  <div class="stage-tabs">
-    <button id="tab1" class="active" onclick="selectStage(1)">1. SG 3s Intro</button>
-    <button id="tab2" onclick="selectStage(2)">2. TW Silent Sing</button>
-    <button id="tab3" onclick="selectStage(3)">3. TW Trivia</button>
-    <button id="tab4" onclick="selectStage(4)">4. 100s Blind</button>
   </div>
 
   <div id="gmStageContent"></div>
-
-  <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
-
-    <div class="stat-label">Pot & Outcome Actions</div>
-
-    <div class="controls-row" style="margin-top:8px;">
-
-      <button class="good" onclick="adjustPot('win')">
-        ✅ Correct / Win (+Wager)
-      </button>
-
-      <button class="bad" onclick="adjustPot('lose')">
-        ❌ Wrong / Miss (-Wager)
-      </button>
-
-      <button onclick="adjustPot('double')">
-        ⚡ Double Pot (Cap $4,000)
-      </button>
-
-    </div>
-
-  </div>
 
   <div style="margin-top:16px;">
 
@@ -807,25 +1052,20 @@
   <header class="player-header">
     <div class="player-brand">🎀 Player Console<small>A cute little challenge — you’ve got this!</small></div>
     <div class="player-wager">
-      <div class="player-wager-label">Your wager this stage</div>
-      <div class="player-wager-value" id="playerWagerDisplay">$100 SGD</div>
+      <div class="player-wager-label">Current cash pot</div>
+      <div class="player-wager-value" id="playerPotDisplay">$500 SGD</div>
     </div>
   </header>
   <section class="player-content">
-    <div class="player-stage-label" id="pStageLabel">STAGE 1</div>
-    <h1 class="player-prompt" id="pPrompt">Ready when you are!</h1>
-    <p class="player-detail" id="pDetail">Wait for the Game Master to begin the round.</p>
-    <div id="pOptions" class="player-options" style="display:none;"></div>
-    <div id="pStopwatchWrap" style="display:none;">
-      <div id="pStopwatch" class="stopwatch-display">0.00s</div>
-    </div>
-    <div id="pQuestionTimerWrap" style="display:none;">
-      <div id="pQuestionTimer" class="round-timer-value" style="margin:18px auto 0;">0.00s</div>
-    </div>
+    <div id="playerFlow"></div>
   </section>
-  <footer class="player-footer">Listen carefully, take a breath, and have fun 🌸</footer>
+  <footer class="player-footer">
+    <span id="playerSyncStatus">Same-browser sync</span>
+    <span> · Listen carefully, take a breath, and have fun 🌸</span>
+  </footer>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
 const POT_MIN = 500;
@@ -833,8 +1073,36 @@ const POT_MAX = 4000;
 const GM_LOGIN_CODE = "1997";
 let gmAuthenticated = false;
 
-const CHANNEL_NAME = "bday_cash_challenge_v4";
-const STORAGE_KEY = "bday_cash_challenge_state_v4";
+const CHANNEL_NAME = "bday_cash_challenge_v5";
+const STORAGE_KEY = "bday_cash_challenge_state_v5";
+const SUPABASE_CONFIG_KEY = "bday_cash_challenge_supabase_config_v1";
+const STAGE_COUNT = 4;
+const QUESTIONS_PER_STAGE = 3;
+const STAGE_4_TARGET_MS = 100000;
+const STAGE_4_TOLERANCE_MS = 2000;
+
+const STAGE_DETAILS = {
+  1: {
+    title: "Stage 1 · Theme-song guessing",
+    instruction: "The GM plays three short music cues. After each cue, say the song title or the drama it belongs to. No clues will be shown on your screen. The GM records each answer.",
+    example: "Example: If you hear a short theme tune from a show, tell the GM the song title or show name you think it is. This is only an example, not a quiz clue."
+  },
+  2: {
+    title: "Stage 2 · Silent sing-along",
+    instruction: "The GM plays three music cues. Listen to each one, then sing the next part when asked. The GM decides whether each response is correct.",
+    example: "Example: The music pauses during a familiar song; continue singing the next part from memory. No lyrics or answer clues are displayed."
+  },
+  3: {
+    title: "Stage 3 · Drama trivia",
+    instruction: "The GM will present three trivia questions, one at a time, with answer choices. Choose an answer and tell the GM. The GM records whether it is correct.",
+    example: "Example: “Which planet is called the Red Planet?” Choose one of the displayed choices. That example is not part of the quiz."
+  },
+  4: {
+    title: "Stage 4 · 100-second challenge",
+    instruction: "The GM starts the stopwatch. Estimate 100 seconds without watching the timer, then tell the GM when to stop it. You win if the recorded time is within 2 seconds of 100.",
+    example: "Example: Any stop time from 98.00 to 102.00 seconds counts as a win."
+  }
+};
 
 
 const STAGE_1_CUES = [
@@ -1013,6 +1281,22 @@ const defaultState = () => ({
 
   stage: 1,
 
+  phase: "welcome",
+
+  questionIndex: 0,
+
+  answers: [[], [], [], []],
+
+  questionVisible: false,
+
+  stageResult: null,
+
+  roomId: (
+    window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : `room-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+  ),
+
   selectedIndex: 0,
 
   mutedCue: false,
@@ -1047,6 +1331,17 @@ const defaultState = () => ({
 
 
 let state = loadState();
+const urlParams = new URLSearchParams(window.location.search);
+const requestedRoomId = urlParams.get("room");
+if (requestedRoomId && /^[a-zA-Z0-9-]{8,80}$/.test(requestedRoomId)) {
+  state.roomId = requestedRoomId;
+}
+
+let currentRole = "home";
+let supabaseClient = null;
+let realtimeChannel = null;
+let realtimeStatus = "Same-browser sync";
+let wagerSyncTimeout = null;
 
 let audioCtx = null;
 
@@ -1097,14 +1392,12 @@ function loadState() {
 }
 
 
-function saveState(broadcast = true) {
+function persistState(broadcast = true) {
 
   localStorage.setItem(
     STORAGE_KEY,
     JSON.stringify(state)
   );
-
-  renderAll();
 
   if (broadcast) {
 
@@ -1113,7 +1406,17 @@ function saveState(broadcast = true) {
       state
     });
 
+    publishRealtimeState();
+
   }
+
+}
+
+
+function saveState(broadcast = true) {
+
+  persistState(broadcast);
+  renderAll();
 
 }
 
@@ -1124,12 +1427,7 @@ if (channel) {
 
     if (ev.data?.type === "STATE_UPDATE") {
 
-      state = {
-        ...defaultState(),
-        ...ev.data.state
-      };
-
-      renderAll();
+      applyRemoteState(ev.data.state);
 
     }
 
@@ -1152,6 +1450,15 @@ if (channel) {
 
     }
 
+    else if (ev.data?.type === "STAGE_SFX") {
+
+      playSfx(
+        ev.data.sfx,
+        false
+      );
+
+    }
+
   };
 
 }
@@ -1166,17 +1473,319 @@ window.addEventListener(
       ev.newValue
     ) {
 
-      state = {
-        ...defaultState(),
-        ...JSON.parse(ev.newValue)
-      };
-
-      renderAll();
+      applyRemoteState(JSON.parse(ev.newValue));
 
     }
 
   }
 );
+
+function updateSyncStatus(message) {
+
+  realtimeStatus = message;
+
+  const badge =
+    document.getElementById("syncStatus");
+
+  if (badge) {
+    badge.textContent =
+      message.startsWith("Live sync")
+        ? "Connected"
+        : message.startsWith("Connecting")
+          ? "Connecting"
+          : message.startsWith("Same-browser")
+            ? "Same browser"
+            : "Setup needed";
+    badge.title = message;
+  }
+
+  [
+    "gmSyncStatus",
+    "playerSyncStatus",
+    "homeSyncStatus"
+  ].forEach((id) => {
+    const element = document.getElementById(id);
+    if (element)
+      element.textContent = message;
+  });
+
+}
+
+
+function applyRemoteState(remoteState) {
+
+  if (!remoteState || remoteState.roomId !== state.roomId)
+    return;
+
+  state = {
+    ...defaultState(),
+    ...remoteState
+  };
+
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(state)
+  );
+
+  renderAll();
+
+}
+
+
+function sendRealtimeEvent(event, payload) {
+
+  if (!realtimeChannel)
+    return;
+
+  realtimeChannel
+    .send({
+      type: "broadcast",
+      event,
+      payload
+    })
+    .then((result) => {
+      if (result !== "ok")
+        updateSyncStatus(`Realtime send failed: ${result}`);
+    })
+    .catch((error) => {
+      updateSyncStatus(`Realtime send failed: ${error.message}`);
+    });
+
+}
+
+
+function publishRealtimeState() {
+
+  sendRealtimeEvent("game-state", {
+    state
+  });
+
+}
+
+
+function updateRealtimePresence() {
+
+  if (!realtimeChannel)
+    return;
+
+  const presence =
+    realtimeChannel.presenceState();
+
+  const roles =
+    Object.values(presence)
+      .flat()
+      .map((entry) => entry.role)
+      .filter((role) => role === "gm" || role === "player");
+
+  const connectedRoles =
+    [...new Set(roles)];
+
+  updateSyncStatus(
+    connectedRoles.length
+      ? `Live sync · ${connectedRoles.join(" + ")} connected`
+      : "Live sync connected · waiting for consoles"
+  );
+
+}
+
+
+function trackRealtimeRole() {
+
+  if (!realtimeChannel?.track)
+    return;
+
+  realtimeChannel
+    .track({ role: currentRole })
+    .catch((error) => {
+      updateSyncStatus(`Could not announce this console: ${error.message}`);
+    });
+
+}
+
+
+function connectRealtime(config) {
+
+  if (!window.supabase?.createClient) {
+    updateSyncStatus("Could not load Supabase Realtime. Check your connection and refresh.");
+    return;
+  }
+
+  let projectUrl;
+  try {
+    projectUrl = new URL(config.url);
+  } catch {
+    updateSyncStatus("Supabase Project URL is invalid.");
+    return;
+  }
+
+  if (
+    projectUrl.protocol !== "https:" ||
+    !config.anonKey.trim()
+  ) {
+    updateSyncStatus("Enter a valid HTTPS Project URL and publishable key.");
+    return;
+  }
+
+  if (realtimeChannel && supabaseClient) {
+    supabaseClient.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+
+  try {
+    supabaseClient =
+      window.supabase.createClient(
+        config.url.trim(),
+        config.anonKey.trim()
+      );
+
+    realtimeChannel =
+      supabaseClient
+        .channel(`birthday-cash-${state.roomId}`, {
+          config: {
+            broadcast: {
+              self: false
+            }
+          }
+        })
+        .on(
+          "broadcast",
+          { event: "game-state" },
+          ({ payload }) => applyRemoteState(payload?.state)
+        )
+        .on(
+          "broadcast",
+          { event: "state-request" },
+          () => {
+            if (currentRole === "gm")
+              publishRealtimeState();
+          }
+        )
+        .on(
+          "broadcast",
+          { event: "game-sfx" },
+          ({ payload }) => playSfx(payload?.sfx, false)
+        )
+        .on(
+          "broadcast",
+          { event: "cue-tone" },
+          ({ payload }) => playCueMelody(
+            payload?.freqs,
+            payload?.durationSec || 2.5,
+            false
+          )
+        )
+        .on("presence", { event: "sync" }, updateRealtimePresence)
+        .on("presence", { event: "join" }, updateRealtimePresence)
+        .on("presence", { event: "leave" }, updateRealtimePresence)
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            trackRealtimeRole();
+            updateRealtimePresence();
+            sendRealtimeEvent("state-request", {});
+            if (currentRole === "gm")
+              publishRealtimeState();
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            updateSyncStatus(`Live sync ${status.toLowerCase().replace("_", " ")}. Check the Supabase settings.`);
+          } else if (status === "CLOSED") {
+            updateSyncStatus("Live sync disconnected");
+          }
+        });
+
+  } catch (error) {
+    realtimeChannel = null;
+    updateSyncStatus(`Could not connect to Supabase: ${error.message}`);
+  }
+
+}
+
+
+function initializeRealtime() {
+
+  try {
+    const config =
+      JSON.parse(
+        localStorage.getItem(SUPABASE_CONFIG_KEY) || "null"
+      );
+
+    if (config?.url && config?.anonKey) {
+      updateSyncStatus("Connecting to Supabase Realtime…");
+      connectRealtime(config);
+    } else {
+      updateSyncStatus("Supabase not configured · same-browser sync only");
+    }
+
+  } catch (error) {
+    updateSyncStatus(`Could not read Supabase settings: ${error.message}`);
+  }
+
+}
+
+
+function openSyncSetup() {
+
+  document.getElementById("homePanel").style.display = "none";
+  document.getElementById("gmLoginPanel").style.display = "none";
+  document.getElementById("syncSetupPanel").style.display = "grid";
+  document.getElementById("potBanner").style.display = "none";
+  document.getElementById("appContainer").style.display = "none";
+  document.getElementById("playerPanel").style.display = "none";
+  document.getElementById("headerControls").style.display = "none";
+
+  try {
+    const config = JSON.parse(
+      localStorage.getItem(SUPABASE_CONFIG_KEY) || "null"
+    );
+    if (config) {
+      document.getElementById("supabaseUrl").value = config.url || "";
+      document.getElementById("supabaseAnonKey").value = config.anonKey || "";
+    }
+  } catch (error) {
+    document.getElementById("syncSetupError").textContent =
+      `Could not read saved settings: ${error.message}`;
+  }
+
+}
+
+
+function closeSyncSetup() {
+
+  document.getElementById("syncSetupPanel").style.display = "none";
+  setRole(currentRole);
+
+}
+
+
+function saveRealtimeConfig(event) {
+
+  event.preventDefault();
+
+  const config = {
+    url: document.getElementById("supabaseUrl").value.trim(),
+    anonKey: document.getElementById("supabaseAnonKey").value.trim()
+  };
+
+  try {
+    const url = new URL(config.url);
+    if (url.protocol !== "https:")
+      throw new Error("Use the HTTPS Project URL from Supabase.");
+    if (!config.anonKey)
+      throw new Error("Enter the project publishable (anon) key.");
+
+    localStorage.setItem(
+      SUPABASE_CONFIG_KEY,
+      JSON.stringify(config)
+    );
+
+    document.getElementById("syncSetupError").textContent = "";
+    connectRealtime(config);
+    closeSyncSetup();
+
+  } catch (error) {
+    document.getElementById("syncSetupError").textContent =
+      error.message;
+  }
+
+}
 
 
 function addLog(msg) {
@@ -1208,8 +1817,12 @@ function setRole(role) {
 
   const isGM = role === "gm";
   const isPlayer = role === "player";
+  currentRole = role;
 
   document.getElementById("gmLoginPanel").style.display =
+    "none";
+
+  document.getElementById("syncSetupPanel").style.display =
     "none";
 
   document.getElementById("homePanel").style.display =
@@ -1233,10 +1846,18 @@ function setRole(role) {
   document.getElementById("openPlayerButton").style.display =
     isGM ? "inline-block" : "none";
 
+  document.getElementById("sharePlayerButton").style.display =
+    isGM ? "inline-block" : "none";
+
   document.getElementById("resetGameButton").style.display =
     isGM ? "inline-block" : "none";
 
   document.body.classList.toggle("player-mode", isPlayer);
+
+  trackRealtimeRole();
+
+  if (isGM)
+    publishRealtimeState();
 
 }
 
@@ -1294,13 +1915,7 @@ function unlockGMConsole(event) {
 
 function openPlayerTab() {
 
-  const url =
-    new URL(window.location.href);
-
-  url.searchParams.set(
-    "view",
-    "player"
-  );
+  const url = getPlayerUrl();
 
   window.open(
     url.toString(),
@@ -1311,127 +1926,205 @@ function openPlayerTab() {
 }
 
 
-function selectStage(stageNum) {
+function getPlayerUrl() {
 
-  state.stage =
-    stageNum;
+  const url =
+    new URL(window.location.href);
 
-  state.selectedIndex =
-    0;
+  url.searchParams.set("view", "player");
+  url.searchParams.set("room", state.roomId);
 
-  resetQuestionTimer(false);
+  return url;
+
+}
+
+
+async function copyPlayerLink() {
+
+  const url = getPlayerUrl().toString();
+
+  try {
+    await navigator.clipboard.writeText(url);
+    alert("Player link copied. Open it on the player device and enter the same Supabase project settings.");
+  } catch {
+    window.prompt("Copy this player link and open it on the player device:", url);
+  }
+
+}
+
+
+function continuePlayerFlow() {
+
+  if (state.phase === "welcome") {
+    state.phase = "instructions";
+  } else if (state.phase === "instructions") {
+    state.phase = "wager";
+  } else if (state.phase === "result") {
+    if (state.stage >= STAGE_COUNT) {
+      state.phase = "complete";
+    } else {
+      state.stage += 1;
+      state.questionIndex = 0;
+      state.questionVisible = false;
+      state.stageResult = null;
+      state.phase = "instructions";
+      state.stopwatch = {
+        running: false,
+        blindMode: true,
+        elapsedMs: 0,
+        lastStartTime: null
+      };
+    }
+  }
 
   addLog(
-    `Switched to Stage ${stageNum}.`
+    state.phase === "instructions"
+      ? `Stage ${state.stage} instructions started.`
+      : `Game flow moved to ${state.phase}.`
+  );
+  saveState();
+
+}
+
+
+function updateWager(value) {
+
+  if (state.phase !== "wager")
+    return;
+
+  const parsed = Number(value);
+  state.wager = Math.max(
+    50,
+    Math.min(
+      2000,
+      Math.round((Number.isFinite(parsed) ? parsed : 100) / 50) * 50
+    )
   );
 
-  saveState();
+  const output = document.getElementById("wagerPickerValue");
+  if (output)
+    output.textContent = `$${state.wager.toLocaleString()} SGD`;
+
+  if (wagerSyncTimeout)
+    clearTimeout(wagerSyncTimeout);
+
+  wagerSyncTimeout = setTimeout(() => {
+    persistState();
+    wagerSyncTimeout = null;
+  }, 150);
 
 }
 
 
-function selectItem(idx) {
+function startStage() {
 
-  state.selectedIndex =
-    idx;
+  if (state.phase !== "wager")
+    return;
 
-  resetQuestionTimer(false);
+  if (wagerSyncTimeout) {
+    clearTimeout(wagerSyncTimeout);
+    wagerSyncTimeout = null;
+  }
 
-  saveState();
+  state.answers[state.stage - 1] = [];
+  state.questionIndex = 0;
+  state.questionVisible = false;
+  state.stageResult = null;
+  state.phase = "active";
 
-}
-
-
-function updateWager(val) {
-
-  const n =
-    Math.max(
-      50,
-      Math.min(
-        2000,
-        Number(val) || 100
-      )
-    );
-
-  state.wager =
-    n;
+  if (state.stage === 4) {
+    state.stopwatch = {
+      running: false,
+      blindMode: true,
+      elapsedMs: 0,
+      lastStartTime: null
+    };
+  }
 
   addLog(
-    `Wager set to $${n} SGD.`
+    `Stage ${state.stage} started with a $${state.wager} SGD wager.`
   );
-
   saveState();
 
 }
 
 
-function adjustPot(mode) {
+function showCurrentQuestion() {
+
+  if (state.phase !== "active" || state.stage !== 3)
+    return;
+
+  state.questionVisible = true;
+  saveState();
+
+}
+
+
+function recordAnswer(isCorrect) {
 
   if (
-    state.stage >= 1 &&
-    state.stage <= 3 &&
-    state.questionTimer.running
-  ) {
+    state.phase !== "active" ||
+    state.stage < 1 ||
+    state.stage > 3
+  )
+    return;
 
-    stopQuestionTimer();
+  const stageAnswers = state.answers[state.stage - 1];
+  if (stageAnswers.length >= QUESTIONS_PER_STAGE)
+    return;
 
-  }
+  stageAnswers.push(Boolean(isCorrect));
+  state.questionIndex = stageAnswers.length;
+  state.questionVisible = false;
 
-  const prev =
-    state.pot;
+  addLog(
+    `Stage ${state.stage}, question ${stageAnswers.length}: ${isCorrect ? "correct" : "incorrect"}.`
+  );
 
-
-  if (mode === "win") {
-
-    state.pot =
-      Math.min(
-        POT_MAX,
-        state.pot + state.wager
-      );
-
-    addLog(
-      `WIN! Pot changed $${prev} → $${state.pot} SGD.`
+  if (stageAnswers.length === QUESTIONS_PER_STAGE) {
+    const correctCount =
+      stageAnswers.filter(Boolean).length;
+    settleStage(
+      correctCount >= 2,
+      {
+        correctCount,
+        total: QUESTIONS_PER_STAGE
+      }
     );
-
-    playSfx("correct");
-
+    return;
   }
 
+  saveState();
 
-  else if (mode === "lose") {
-
-    state.pot =
-      Math.max(
-        POT_MIN,
-        state.pot - state.wager
-      );
-
-    addLog(
-      `MISS! Pot changed $${prev} → $${state.pot} SGD.`
-    );
-
-    playSfx("wrong");
-
-  }
+}
 
 
-  else if (mode === "double") {
+function settleStage(won, details) {
 
-    state.pot =
-      Math.min(
-        POT_MAX,
-        state.pot * 2
-      );
+  if (state.phase !== "active")
+    return;
 
-    addLog(
-      `DOUBLE POT! Pot changed $${prev} → $${state.pot} SGD.`
-    );
+  const potBefore = state.pot;
+  state.pot = won
+    ? Math.min(POT_MAX, state.pot + state.wager)
+    : Math.max(POT_MIN, state.pot - state.wager);
 
-    playSfx("drumroll");
+  state.stageResult = {
+    id: `${Date.now()}-${state.stage}`,
+    stage: state.stage,
+    won,
+    wager: state.wager,
+    potBefore,
+    potAfter: state.pot,
+    ...details
+  };
+  state.phase = "result";
+  state.questionVisible = false;
 
-  }
-
-
+  addLog(
+    `Stage ${state.stage} ${won ? "won" : "lost"}; pot $${potBefore} → $${state.pot} SGD.`
+  );
+  playSfx(won ? "correct" : "wrong");
   saveState();
 
 }
@@ -1457,8 +2150,10 @@ function toggleMuteCue() {
 
 function resetGame() {
 
+  const roomId = state.roomId;
   state =
     defaultState();
+  state.roomId = roomId;
 
   if (rafId)
     cancelAnimationFrame(rafId);
@@ -1499,7 +2194,11 @@ function resetGame() {
 
 function startStopwatch() {
 
-  if (state.stopwatch.running)
+  if (
+    state.phase !== "active" ||
+    state.stage !== 4 ||
+    state.stopwatch.running
+  )
     return;
 
   state.stopwatch.running =
@@ -1514,8 +2213,6 @@ function startStopwatch() {
 
   saveState();
 
-  tickStopwatch();
-
   if (stopwatchIntervalId)
     clearInterval(stopwatchIntervalId);
 
@@ -1527,7 +2224,11 @@ function startStopwatch() {
 
 function stopStopwatch() {
 
-  if (!state.stopwatch.running)
+  if (
+    !state.stopwatch.running ||
+    state.phase !== "active" ||
+    state.stage !== 4
+  )
     return;
 
   const now =
@@ -1548,6 +2249,7 @@ function stopStopwatch() {
 
   if (rafId)
     cancelAnimationFrame(rafId);
+  rafId = null;
 
   if (stopwatchIntervalId)
     clearInterval(stopwatchIntervalId);
@@ -1560,11 +2262,18 @@ function stopStopwatch() {
       1000
     ).toFixed(2);
 
-  addLog(
-    `Stage 4 stopwatch STOPPED at ${sec}s (Target: 100.00s).`
-  );
+  const differenceMs =
+    Math.abs(state.stopwatch.elapsedMs - STAGE_4_TARGET_MS);
 
-  saveState();
+  settleStage(
+    differenceMs <= STAGE_4_TOLERANCE_MS,
+    {
+      stoppedAtSeconds: Number(sec),
+      differenceSeconds: Number((differenceMs / 1000).toFixed(2)),
+      targetSeconds: 100,
+      toleranceSeconds: STAGE_4_TOLERANCE_MS / 1000
+    }
+  );
 
 }
 
@@ -1582,6 +2291,7 @@ function resetStopwatch() {
 
   if (rafId)
     cancelAnimationFrame(rafId);
+  rafId = null;
 
   if (stopwatchIntervalId)
     clearInterval(stopwatchIntervalId);
@@ -2154,7 +2864,8 @@ function playYouTubeCue(
     `Played ${durationSec}s YouTube cue: ${label}.`
   );
 
-  saveState();
+  persistState();
+  renderLogs();
 
 }
 
@@ -2273,6 +2984,11 @@ function playCueMelody(
 
     channel?.postMessage({
       type: "CUE_TONE",
+      freqs,
+      durationSec
+    });
+
+    sendRealtimeEvent("cue-tone", {
       freqs,
       durationSec
     });
@@ -2455,6 +3171,10 @@ function playSfx(
       sfx: type
     });
 
+    sendRealtimeEvent("game-sfx", {
+      sfx: type
+    });
+
   }
 
 }
@@ -2462,80 +3182,57 @@ function playSfx(
 
 function renderAll() {
 
-  document.getElementById(
-    "potDisplay"
-  ).textContent =
+  const stageTitle =
+    STAGE_DETAILS[state.stage]?.title || "Game";
+
+  document.getElementById("potDisplay").textContent =
     `$${state.pot.toLocaleString()} SGD`;
-
-
-  document.getElementById(
-    "stageDisplay"
-  ).textContent =
+  document.getElementById("stageDisplay").textContent =
     `Stage ${state.stage}`;
-
-
-  document.getElementById(
-    "wagerDisplay"
-  ).textContent =
+  document.getElementById("wagerDisplay").textContent =
     `$${state.wager.toLocaleString()} SGD`;
-
-  document.getElementById(
-    "playerWagerDisplay"
-  ).textContent =
+  document.getElementById("playerPotDisplay").textContent =
+    `$${state.pot.toLocaleString()} SGD`;
+  document.getElementById("gmWagerDisplay").textContent =
     `$${state.wager.toLocaleString()} SGD`;
+  document.getElementById("stageSubtitle").textContent =
+    stageTitle;
 
-
-  document.getElementById(
-    "wagerInput"
-  ).value =
-    state.wager;
-
-
-  const stageTitles = {
-
-    1:
-      "SG Drama 3s Intro Blind Guess",
-
-    2:
-      "TW Idol Drama Theme Silent Sing-Along",
-
-    3:
-      "TW Idol Drama Trivia",
-
-    4:
-      "100-Second Blind Stopwatch Challenge"
-
-  };
-
-
-  document.getElementById(
-    "stageSubtitle"
-  ).textContent =
-    stageTitles[state.stage];
-
-
-  [1,2,3,4].forEach(
-    (n) => {
-
-      document
-        .getElementById(`tab${n}`)
-        .classList.toggle(
-          "active",
-          state.stage === n
-        );
-
-    }
-  );
-
-
-  renderGMStage();
-
-  renderPlayerStage();
-
+  renderGMFlow();
+  renderPlayerFlow();
   renderStopwatch();
-
   renderQuestionTimer();
+  renderLogs();
 
+  if (
+    state.stopwatch.running &&
+    !rafId
+  ) {
+    tickStopwatch();
+  }
+
+  if (
+    state.stopwatch.running &&
+    !stopwatchIntervalId
+  ) {
+    stopwatchIntervalId =
+      setInterval(renderStopwatch, 100);
+  }
+
+  if (
+    !state.stopwatch.running &&
+    stopwatchIntervalId
+  ) {
+    clearInterval(stopwatchIntervalId);
+    stopwatchIntervalId = null;
+  }
+
+  updateSyncStatus(realtimeStatus);
+
+}
+
+
+function renderLogs() {
 
   document.getElementById(
     "logBox"
@@ -2546,65 +3243,6 @@ function renderAll() {
           `<div class="log-entry">${escapeHtml(l)}</div>`
       )
       .join("");
-
-
-  if (
-    state.stopwatch.running &&
-    !rafId
-  ) {
-
-    tickStopwatch();
-
-  }
-
-  if (
-    state.stopwatch.running &&
-    !stopwatchIntervalId
-  ) {
-
-    stopwatchIntervalId =
-      setInterval(renderStopwatch, 100);
-
-  }
-
-  if (
-    !state.stopwatch.running &&
-    stopwatchIntervalId
-  ) {
-
-    clearInterval(stopwatchIntervalId);
-    stopwatchIntervalId = null;
-
-  }
-
-  if (
-    state.questionTimer.running &&
-    !questionTimerRafId
-  ) {
-
-    tickQuestionTimer();
-
-  }
-
-  if (
-    state.questionTimer.running &&
-    !questionTimerIntervalId
-  ) {
-
-    questionTimerIntervalId =
-      setInterval(renderQuestionTimer, 100);
-
-  }
-
-  if (
-    !state.questionTimer.running &&
-    questionTimerIntervalId
-  ) {
-
-    clearInterval(questionTimerIntervalId);
-    questionTimerIntervalId = null;
-
-  }
 
 }
 
@@ -3066,6 +3704,303 @@ function renderPlayerStage() {
 }
 
 
+function currentStageQuestion() {
+
+  if (state.stage === 1)
+    return STAGE_1_CUES[state.questionIndex];
+
+  if (state.stage === 2)
+    return STAGE_2_CUES[state.questionIndex];
+
+  if (state.stage === 3)
+    return STAGE_3_TRIVIA[state.questionIndex];
+
+  return null;
+
+}
+
+
+function renderGMFlow() {
+
+  const box =
+    document.getElementById("gmStageContent");
+
+  const stageAnswers =
+    state.answers[state.stage - 1] || [];
+
+  if (state.phase === "welcome") {
+    box.innerHTML = `
+      <div class="gm-round-card">
+        <h3>Waiting for the player to begin</h3>
+        <p>Ask the player to open the shared link and read the game overview. Their instructions, wager and progress will sync here.</p>
+        <div class="muted">Room: ${escapeHtml(state.roomId)}</div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.phase === "instructions" || state.phase === "wager") {
+    box.innerHTML = `
+      <div class="gm-round-card">
+        <h3>${escapeHtml(STAGE_DETAILS[state.stage].title)}</h3>
+        <p>The player is ${state.phase === "instructions" ? "reading the stage instructions" : "choosing a wager"}.</p>
+        <p>Current wager: <strong>$${state.wager.toLocaleString()} SGD</strong></p>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.phase === "result") {
+    const result = state.stageResult;
+    box.innerHTML = `
+      <div class="gm-round-card">
+        <h3>Stage ${state.stage} result</h3>
+        <p>${result.won ? "Player won" : "Player lost"} · Pot: $${result.potAfter.toLocaleString()} SGD</p>
+        <p>Waiting for the player to continue to the next stage.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.phase === "complete") {
+    box.innerHTML = `
+      <div class="gm-round-card">
+        <h3>Game complete</h3>
+        <p>Final pot: <strong>$${state.pot.toLocaleString()} SGD</strong></p>
+        <p>Reset the game when you are ready for another round.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.stage === 4) {
+    box.innerHTML = `
+      <div class="gm-round-card">
+        <h3>Stage 4 · 100-second challenge</h3>
+        <p>Target: 100.00 seconds. The player wins within ±2.00 seconds.</p>
+        <div class="stopwatch-display" id="gmStopwatchReadout">${(getLiveElapsedMs() / 1000).toFixed(2)}s</div>
+        <div class="gm-round-actions">
+          <button class="good" onclick="startStopwatch()" ${state.stopwatch.running ? "disabled" : ""}>▶ Start challenge</button>
+          <button class="bad" onclick="stopStopwatch()" ${!state.stopwatch.running ? "disabled" : ""}>⏹ Stop and score</button>
+          <button onclick="resetStopwatch()">↺ Reset timer</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const question =
+    currentStageQuestion();
+
+  if (!question) {
+    box.innerHTML = `<div class="gm-round-card"><p>All questions have been recorded.</p></div>`;
+    return;
+  }
+
+  let questionMarkup = "";
+  if (state.stage === 1 || state.stage === 2) {
+    const stageOne = state.stage === 1;
+    const cueUrl = question.ytQuery;
+    const duration = stageOne ? question.durationSec : 3;
+    questionMarkup = `
+      <p><strong>${escapeHtml(question.song)}</strong></p>
+      <p class="muted">${stageOne ? `Source: ${escapeHtml(question.drama)} · ${duration}-second cue` : escapeHtml(question.drama)}</p>
+      ${stageOne ? "" : `<p>${escapeHtml(question.singPrompt)}</p><p class="muted">Reference: ${escapeHtml(question.fullLyric)}</p>`}
+      <div id="youtubeCuePlayer" class="youtube-cue-player" aria-label="YouTube cue preview"></div>
+      <div class="gm-round-actions">
+        <button class="primary" onclick="playYouTubeCue('${cueUrl}', ${question.startSec || 0}, ${duration}, '${escapeAttr(question.song)}')">▶ Play this cue</button>
+        <a class="yt-link" href="${cueUrl}" target="_blank" rel="noopener">Open source ↗</a>
+        <button onclick="toggleMuteCue()">${state.mutedCue ? "🔇 Muted" : "🔊 Cue sound on"}</button>
+      </div>
+    `;
+  } else {
+    questionMarkup = `
+      <p><strong>${escapeHtml(question.question)}</strong></p>
+      <p>Options: ${question.options.map(escapeHtml).join(" · ")}</p>
+      <p style="color:#6ee7b7;">Answer: ${escapeHtml(question.answer)}</p>
+      <div class="gm-round-actions">
+        <button onclick="showCurrentQuestion()" ${state.questionVisible ? "disabled" : ""}>📣 Show question to player</button>
+      </div>
+    `;
+  }
+
+  box.innerHTML = `
+    <div class="round-timer">
+      <div>
+        <div class="stat-label">Stage ${state.stage} · Question ${state.questionIndex + 1} of 3</div>
+        <div class="muted">Mark the answer after hearing the player. Two correct answers wins this stage.</div>
+      </div>
+      <span class="round-timer-value">${stageAnswers.filter(Boolean).length}/3 correct</span>
+    </div>
+    <div class="gm-round-card">
+      <h3>${state.stage === 3 ? `Question ${state.questionIndex + 1}` : `Cue ${state.questionIndex + 1}`}</h3>
+      ${questionMarkup}
+      <div class="gm-round-actions">
+        <button class="good" onclick="recordAnswer(true)">✅ Mark correct</button>
+        <button class="bad" onclick="recordAnswer(false)">❌ Mark incorrect</button>
+      </div>
+    </div>
+  `;
+
+}
+
+
+function renderPlayerFlow() {
+
+  const box =
+    document.getElementById("playerFlow");
+
+  const nextButton = (label, action) => `
+    <div class="player-flow-actions">
+      <button onclick="${action}">${label}</button>
+    </div>
+  `;
+
+  if (state.phase === "welcome") {
+    box.innerHTML = `
+      <div class="player-stage-label">WELCOME · HOW TO PLAY</div>
+      <div class="player-flow-card" style="margin-top:20px;">
+        <h2>The game, from start to finish</h2>
+        <p>Play four stages with the Game Master. Before each stage, read its instructions and example, then choose your wager. Your wager is settled once at the end of that stage.</p>
+        <ol>
+          <li>Stages 1–3 each have three questions. The GM records each answer; get at least 2 out of 3 correct to win that stage.</li>
+          <li>Stage 4 is a 100-second timing challenge. Stop within 2 seconds of 100 to win.</li>
+          <li>Choose a wager from $50 to $2,000 SGD in $50 steps before every stage.</li>
+          <li>A stage win adds your wager to the cash pot; a loss subtracts it. The pot stays between $500 and $4,000 SGD.</li>
+        </ol>
+        <p>The GM runs the questions and records results. Your screen will show the round instructions, your wager, and the result—never hidden music clues or answers.</p>
+      </div>
+      ${nextButton("Next · Stage 1 instructions →", "continuePlayerFlow()")}
+    `;
+    return;
+  }
+
+  if (state.phase === "instructions") {
+    const details =
+      STAGE_DETAILS[state.stage];
+    box.innerHTML = `
+      <div class="player-stage-label">STAGE ${state.stage} · INSTRUCTIONS</div>
+      <div class="player-flow-card" style="margin-top:20px;">
+        <h2>${escapeHtml(details.title)}</h2>
+        <p>${escapeHtml(details.instruction)}</p>
+        <div class="flow-example"><strong>Example</strong><br>${escapeHtml(details.example)}</div>
+        <p>After this, choose how much to wager for Stage ${state.stage}.</p>
+      </div>
+      ${nextButton("Next · Choose my wager →", "continuePlayerFlow()")}
+    `;
+    return;
+  }
+
+  if (state.phase === "wager") {
+    box.innerHTML = `
+      <div class="player-stage-label">STAGE ${state.stage} · SET YOUR WAGER</div>
+      <div class="player-flow-card" style="margin-top:20px; text-align:center;">
+        <h2>How much would you like to wager?</h2>
+        <p>Your wager will be added to the pot if you win this stage, or subtracted if you lose.</p>
+        <div class="wager-picker">
+          <label for="wagerPicker">Choose $50–$2,000 SGD in $50 steps</label>
+          <input id="wagerPicker" type="range" min="50" max="2000" step="50" value="${state.wager}" oninput="updateWager(this.value)">
+          <div id="wagerPickerValue" class="wager-picker-value">$${state.wager.toLocaleString()} SGD</div>
+        </div>
+      </div>
+      ${nextButton("Lock wager · Listen to the GM →", "startStage()")}
+    `;
+    return;
+  }
+
+  if (state.phase === "active") {
+    const results =
+      state.answers[state.stage - 1] || [];
+    const roundLabel =
+      state.stage === 4
+        ? "ONE CHALLENGE"
+        : `QUESTION ${Math.min(state.questionIndex + 1, QUESTIONS_PER_STAGE)} OF ${QUESTIONS_PER_STAGE}`;
+    let activeContent = `
+      <div class="player-flow-card" style="margin-top:20px; text-align:center;">
+        <div class="round-progress">${roundLabel}</div>
+        <h2>${state.stage === 4 ? "⏱️ The 100-second challenge is live!" : "🎧 Listen to the GM now"}</h2>
+        <p>${state.stage === 4
+          ? "Estimate 100 seconds and tell the GM when to stop the timer. Your screen stays blind while the timer runs."
+          : state.stage === 3 && state.questionVisible
+            ? "Choose an answer and tell the GM."
+            : "The GM is playing or presenting this question. Listen carefully and answer aloud."}</p>
+        <p><strong>Your stage wager: $${state.wager.toLocaleString()} SGD</strong></p>
+        ${state.stage === 3 && state.questionVisible ? renderVisibleTriviaQuestion() : ""}
+        ${state.stage === 4 ? `<div id="pStopwatch" class="stopwatch-display">${escapeHtml(formatStopwatchText())}</div>` : ""}
+        ${state.stage < 4 ? `<p>${results.filter(Boolean).length} correct so far · Need 2 of 3 to win.</p>` : ""}
+      </div>
+    `;
+    box.innerHTML = `
+      <div class="player-stage-label">STAGE ${state.stage} · ${escapeHtml(STAGE_DETAILS[state.stage].title.split("·")[1].trim().toUpperCase())}</div>
+      ${activeContent}
+    `;
+    return;
+  }
+
+  if (state.phase === "result") {
+    const result =
+      state.stageResult;
+    const won =
+      Boolean(result?.won);
+    const score =
+      state.stage === 4
+        ? `You stopped at ${Number(result?.stoppedAtSeconds || 0).toFixed(2)} seconds — ${Number(result?.differenceSeconds || 0).toFixed(2)} seconds from the target.`
+        : `${result?.correctCount || 0} out of ${result?.total || QUESTIONS_PER_STAGE} answers correct.`;
+    const potChange =
+      (result?.potAfter || 0) - (result?.potBefore || 0);
+
+    box.innerHTML = `
+      <div class="player-stage-label">STAGE ${state.stage} · RESULT</div>
+      <div class="player-flow-card ${won ? "result-win" : "result-loss"}" style="margin-top:20px; text-align:center;">
+        <div class="result-hero" aria-hidden="true">${won ? "💸✨💰" : "😢💧😢"}</div>
+        <h2>${won ? "You won this stage!" : "You lost this stage"}</h2>
+        <p>${escapeHtml(score)}</p>
+        <p>${won ? "Cash flying your way!" : "A little setback—there are more stages ahead."}</p>
+        <p><strong>Wager:</strong> $${result.wager.toLocaleString()} SGD · <strong>Pot:</strong> $${result.potBefore.toLocaleString()} → $${result.potAfter.toLocaleString()} SGD (${potChange >= 0 ? "+" : ""}$${potChange.toLocaleString()})</p>
+      </div>
+      ${nextButton(
+        state.stage < STAGE_COUNT
+          ? `Next · Stage ${state.stage + 1} instructions →`
+          : "See final game result →",
+        "continuePlayerFlow()"
+      )}
+    `;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="player-stage-label">GAME COMPLETE</div>
+    <div class="player-flow-card" style="margin-top:20px; text-align:center;">
+      <div class="result-hero" aria-hidden="true">🎉</div>
+      <h2>That’s the whole game!</h2>
+      <p>Your final cash pot is <strong>$${state.pot.toLocaleString()} SGD</strong>.</p>
+      <p>Ask the Game Master to reset the game when you’re ready for another round.</p>
+    </div>
+  `;
+
+}
+
+
+function renderVisibleTriviaQuestion() {
+
+  const question =
+    currentStageQuestion();
+
+  if (!question || state.stage !== 3)
+    return "";
+
+  return `
+    <div class="answer-choice">
+      <strong>${escapeHtml(question.question)}</strong>
+      ${question.options.map(
+        (option) => `<div>${escapeHtml(option)}</div>`
+      ).join("")}
+    </div>
+  `;
+
+}
+
+
 function escapeHtml(str) {
 
   return String(str)
@@ -3110,6 +4045,7 @@ if (
 
 
 renderAll();
+initializeRealtime();
 
 </script>
 
