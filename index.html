@@ -1113,17 +1113,17 @@ const STAGE_4_TOLERANCE_MS = 2000;
 
 const STAGE_DETAILS = {
   1: {
-    title: "Stage 1 · Guess the theme song",
-    instruction: "Listen to each short cue. Guess the song or the show.",
-    example: "You can answer with the song title or drama name."
+    title: "Stage 1 · Singapore drama 3-second intro blind guess",
+    instruction: "Listen to a 3-second intro cue and guess which Singapore drama theme song it belongs to.",
+    example: "Answer with the song title."
   },
   2: {
-    title: "Stage 2 · Sing the next line",
-    instruction: "Listen to the song cue, then sing the next part when the host asks.",
-    example: "Sing from memory; lyrics won't appear on screen."
+    title: "Stage 2 · Taiwanese idol drama theme silent sing-along",
+    instruction: "Sing along silently or complete the next line from memory when the audio cue is muted or guided.",
+    example: "Lyrics are not shown on screen."
   },
   3: {
-    title: "Stage 3 · Drama trivia",
+    title: "Stage 3 · Taiwanese idol drama trivia",
     instruction: "Answer three drama questions. Pick one of the choices each time.",
     example: "Tell the host which answer you choose."
   },
@@ -1139,34 +1139,32 @@ const STAGE_1_CUES = [
 
   {
     id: "sg1",
-    song: "《幸福不难》(Happiness Is Not Difficult) — 龚芝怡",
-    drama: "《志在四方》 / The Dream Makers",
+    song: "《路》 (Lu)",
     startSec: 0,
     durationSec: 3,
     freqPattern: [392.0, 440.0, 523.25, 587.33],
-    lyricHint: "新加坡电视剧《志在四方》主题曲；听 3 秒后说出歌名或剧名。",
-    ytQuery: "https://www.youtube.com/watch?v=bQJcbpH1D4g"
+    lyricHint: "Answer with the song title after the 3-second intro.",
+    ytQuery: ""
   },
 
   {
     id: "sg2",
-    song: "《A Moment in Time》 — 林俊杰",
-    drama: "《金色大道》 / All That Glitters",
+    song: "《明天》 (Ming Tian)",
     startSec: 0,
     durationSec: 3,
     freqPattern: [440.0, 493.88, 523.25, 659.25],
-    lyricHint: "新加坡电视剧《金色大道》主题曲；听 3 秒后说出歌名或剧名。",
-    ytQuery: "https://www.youtube.com/watch?v=b5k9d-mgkAA"
+    lyricHint: "Answer with the song title after the 3-second intro.",
+    ytQuery: ""
   },
 
   {
     id: "sg3",
-    song: "《以刚克刚》 — 吴嘉元 / 邱锋泽",
+    song: "《以刚克刚》 (Yi Gang Ke Gang) — 吴嘉元 / 邱锋泽",
     drama: "《卫国先锋》 / When Duty Calls",
     startSec: 0,
     durationSec: 3,
     freqPattern: [329.63, 392.0, 440.0, 523.25],
-    lyricHint: "新加坡电视剧《卫国先锋》主题曲；听 3 秒后说出歌名或剧名。",
+    lyricHint: "Answer with the song title after the 3-second intro.",
     ytQuery: "https://www.youtube.com/watch?v=fqL8FAquACc"
   }
 
@@ -1178,8 +1176,7 @@ const STAGE_2_CUES = [
   {
     id: "tw1",
 
-    song:
-      "《情非得已》(Qing Fei De Yi) — 庾澄庆",
+    song: "《情非得已》 (Qing Fei De Yi)",
 
     drama:
       "Meteor Garden (流星花园)",
@@ -1195,10 +1192,10 @@ const STAGE_2_CUES = [
     ],
 
     singPrompt:
-      "播放歌曲线索后，请玩家凭记忆接唱下一句；不显示歌词。",
+      "Sing or mouth the next line from memory; lyrics are not shown.",
 
     referenceAnswer:
-      "答案：庾澄庆《情非得已》。",
+      "《情非得已》",
 
     ytQuery:
       "https://www.youtube.com/watch?v=9dGlDC5hqts"
@@ -1207,11 +1204,7 @@ const STAGE_2_CUES = [
   {
     id: "tw2",
 
-    song:
-      "《绝不能失去你》— F4",
-
-    drama:
-      "《流星花园 II》 / Meteor Garden II",
+    song: "《勇气》 (Yong Qi)",
 
     startSec: 0,
 
@@ -1224,24 +1217,23 @@ const STAGE_2_CUES = [
     ],
 
     singPrompt:
-      "播放歌曲线索后，请玩家凭记忆接唱下一句；不显示歌词。",
+      "Sing or mouth the next line from memory; lyrics are not shown.",
 
     referenceAnswer:
-      "答案：F4《绝不能失去你》。",
+      "《勇气》",
 
-    ytQuery:
-      "https://www.youtube.com/watch?v=XOZfoEXFq3I"
+    ytQuery: ""
   },
 
   {
     id: "tw3",
-    song: "《彩虹的微笑》(Rainbow Smile) — 王心凌",
-    drama: "《微笑Pasta》 / Smiling Pasta",
+    song: "《孤单北半球》 (Gu Dan Bei Ban Qiu)",
+    drama: "《爱情合约》 / Love Contract (not 《西街少年》)",
     startSec: 0,
     freqPattern: [493.88, 440.0, 392.0, 329.63, 392.0],
-    singPrompt: "播放歌曲线索后，请玩家凭记忆接唱下一句；不显示歌词。",
-    referenceAnswer: "答案：王心凌《彩虹的微笑》。",
-    ytQuery: "https://www.youtube.com/watch?v=GMpi0EmHX7E"
+    singPrompt: "Sing or mouth the next line from memory; lyrics are not shown.",
+    referenceAnswer: "《孤单北半球》",
+    ytQuery: ""
   }
 
 ];
@@ -1270,20 +1262,16 @@ const STAGE_3_TRIVIA = [
     id: "q2",
 
     question:
-      "《恶作剧之吻》(2005) 中，什么意外让袁湘琴和父亲搬进江直树家？",
+      "《恶作剧之吻》(2005) 中，袁湘琴就读哪所大学？",
 
     options: [
-      "地震损毁了他们的新屋",
-      "台风淹水",
-      "租约到期",
-      "学校宿舍关闭"
+      "康南大学",
+      "国立台湾大学",
+      "淡江大学",
+      "辅仁大学"
     ],
 
-    answer:
-      "地震损毁了他们的新屋",
-
-    sourceUrl:
-      "https://en.wikipedia.org/wiki/It_Started_With_a_Kiss_(TV_series)#Synopsis"
+    answer: "康南大学"
   },
 
   {
@@ -3708,28 +3696,28 @@ function renderGMStage() {
                   Select
                 </button>
 
-                <button
-                  class="primary"
-                  onclick="selectItem(${i}); playYouTubeCue('${c.ytQuery}', ${c.startSec}, ${c.durationSec}, '${escapeAttr(c.song)}')"
-                >
-                  ▶ Play 3s YouTube Cue
-                </button>
-
-                <a
-                  class="yt-link"
-                  href="${c.ytQuery}"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  YouTube ↗
-                </a>
+                ${
+                  c.ytQuery
+                    ? `
+                      <button
+                        class="primary"
+                        onclick="selectItem(${i}); playYouTubeCue('${c.ytQuery}', ${c.startSec}, ${c.durationSec}, '${escapeAttr(c.song)}')"
+                      >
+                        ▶ Play 3s YouTube Cue
+                      </button>
+                      <a class="yt-link" href="${c.ytQuery}" target="_blank" rel="noopener">
+                        YouTube ↗
+                      </a>
+                    `
+                    : `<span class="muted">Choose a local audio file below.</span>`
+                }
 
               </div>
 
             </div>
 
             <div class="muted">
-              Source: ${escapeHtml(c.drama)} · 3-second cue starts at ${c.startSec}s · ${escapeHtml(c.lyricHint)}
+              ${c.drama ? `Source: ${escapeHtml(c.drama)} · ` : ""}3-second cue starts at ${c.startSec}s · ${escapeHtml(c.lyricHint)}
             </div>
 
             ${renderLocalCueAudioControls(1, i, c.durationSec)}
@@ -3796,25 +3784,27 @@ function renderGMStage() {
                   Select
                 </button>
 
-                <button
-                  class="primary"
-                  onclick="selectItem(${i}); playYouTubeCue('${c.ytQuery}', ${c.startSec || 0}, 3, '${escapeAttr(c.song)}')"
-                >
-                  🎵 Play 3s Guide Cue
-                </button>
-
-                <a
-                  class="yt-link"
-                  href="${c.ytQuery}"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  YouTube ↗
-                </a>
+                ${
+                  c.ytQuery
+                    ? `
+                      <button
+                        class="primary"
+                        onclick="selectItem(${i}); playYouTubeCue('${c.ytQuery}', ${c.startSec || 0}, 3, '${escapeAttr(c.song)}')"
+                      >
+                        🎵 Play 3s Guide Cue
+                      </button>
+                      <a class="yt-link" href="${c.ytQuery}" target="_blank" rel="noopener">
+                        YouTube ↗
+                      </a>
+                    `
+                    : `<span class="muted">Choose a local audio file below.</span>`
+                }
 
               </div>
 
             </div>
+
+            ${c.drama ? `<div class="muted">Drama: ${escapeHtml(c.drama)}</div>` : ""}
 
             <div class="lyric-box">
               ${escapeHtml(c.singPrompt)}
@@ -4191,16 +4181,32 @@ function renderGMFlow() {
     const duration = stageOne ? question.durationSec : 3;
     const cueNumber = state.questionIndex;
     const stage = state.stage;
+    const cuePlaybackMarkup = cueUrl
+      ? `
+        <div id="youtubeCuePlayer" class="youtube-cue-player" aria-label="YouTube cue preview"></div>
+        <div class="gm-round-actions">
+          <button class="primary" onclick="playYouTubeCue('${cueUrl}', ${question.startSec || 0}, ${duration}, '${escapeAttr(question.song)}')">▶ Play this cue</button>
+          <a class="yt-link" href="${cueUrl}" target="_blank" rel="noopener">Open source ↗</a>
+          <button class="cue-mute-toggle" onclick="toggleMuteCue()">${state.mutedCue ? "🔇 Cue muted" : "🔊 Cue sound on"}</button>
+        </div>
+      `
+      : `
+        <p class="muted">No YouTube source is configured for this cue. Choose an audio file stored on the GM device.</p>
+        <div class="gm-round-actions">
+          <button class="cue-mute-toggle" onclick="toggleMuteCue()">${state.mutedCue ? "🔇 Cue muted" : "🔊 Cue sound on"}</button>
+        </div>
+      `;
     questionMarkup = `
       <p><strong>${escapeHtml(question.song)}</strong></p>
-      <p class="muted">${stageOne ? `Source: ${escapeHtml(question.drama)} · ${duration}-second cue` : escapeHtml(question.drama)}</p>
+      ${
+        stageOne
+          ? `<p class="muted">${question.drama ? `Source: ${escapeHtml(question.drama)} · ` : ""}${duration}-second cue</p>`
+          : question.drama
+            ? `<p class="muted">${escapeHtml(question.drama)}</p>`
+            : ""
+      }
       ${stageOne ? "" : `<p>${escapeHtml(question.singPrompt)}</p><p class="muted">${escapeHtml(question.referenceAnswer)}</p>`}
-      <div id="youtubeCuePlayer" class="youtube-cue-player" aria-label="YouTube cue preview"></div>
-      <div class="gm-round-actions">
-        <button class="primary" onclick="playYouTubeCue('${cueUrl}', ${question.startSec || 0}, ${duration}, '${escapeAttr(question.song)}')">▶ Play this cue</button>
-        <a class="yt-link" href="${cueUrl}" target="_blank" rel="noopener">Open source ↗</a>
-        <button class="cue-mute-toggle" onclick="toggleMuteCue()">${state.mutedCue ? "🔇 Cue muted" : "🔊 Cue sound on"}</button>
-      </div>
+      ${cuePlaybackMarkup}
       ${renderLocalCueAudioControls(stage, cueNumber, duration)}
     `;
   } else {
