@@ -20,6 +20,10 @@ The publishable key is embedded in the public page and is intended for browser u
 
 The **Connect Devices** panel can override the project settings for a browser. Use the same Project URL and publishable key on both devices if you change the defaults.
 
+## GM music cues
+
+The Game Master can play each cue from its YouTube source or choose an audio file stored on the GM device. Local audio is clipped to the cue length and is not uploaded, saved, or sent to the player. Choose the file again after refreshing the page. Some YouTube videos disallow embedded playback, so use the local-file option for those cues.
+
 ## Project page
 
 https://jessieistheway.github.io/Testing/

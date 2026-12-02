@@ -287,6 +287,19 @@
       display: none;
     }
 
+    .local-audio-controls {
+      display: grid;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .local-audio-controls input {
+      max-width: 100%;
+    }
+
     .player-stage-box {
       text-align: center;
       padding: 20px 14px;
@@ -1182,13 +1195,13 @@ const STAGE_2_CUES = [
     ],
 
     singPrompt:
-      "静音接唱段：「只怕我自己会爱上你，不敢让自己靠得太近……」",
+      "播放歌曲线索后，请玩家凭记忆接唱下一句；不显示歌词。",
 
-    fullLyric:
-      "「怕我没什么能够给你，爱建构了执迷，情非得已。」",
+    referenceAnswer:
+      "答案：庾澄庆《情非得已》。",
 
     ytQuery:
-      "https://www.youtube.com/watch?v=OedQozXSM2U"
+      "https://www.youtube.com/watch?v=9dGlDC5hqts"
   },
 
   {
@@ -1211,9 +1224,9 @@ const STAGE_2_CUES = [
     ],
 
     singPrompt:
-      "静音接唱段：听到《流星花园 II》主题旋律后，以「绝不能失去你」接唱。",
+      "播放歌曲线索后，请玩家凭记忆接唱下一句；不显示歌词。",
 
-    fullLyric:
+    referenceAnswer:
       "答案：F4《绝不能失去你》。",
 
     ytQuery:
@@ -1226,9 +1239,9 @@ const STAGE_2_CUES = [
     drama: "《微笑Pasta》 / Smiling Pasta",
     startSec: 0,
     freqPattern: [493.88, 440.0, 392.0, 329.63, 392.0],
-    singPrompt: "静音接唱：听到《微笑Pasta》主题旋律后，接唱彩虹、微笑或陪伴相关歌词。",
-    fullLyric: "答案：王心凌《彩虹的微笑》；请以官方歌曲核对接唱。",
-    ytQuery: "https://www.youtube.com/watch?v=LeWRqBsm0zY"
+    singPrompt: "播放歌曲线索后，请玩家凭记忆接唱下一句；不显示歌词。",
+    referenceAnswer: "答案：王心凌《彩虹的微笑》。",
+    ytQuery: "https://www.youtube.com/watch?v=GMpi0EmHX7E"
   }
 
 ];
@@ -1257,17 +1270,20 @@ const STAGE_3_TRIVIA = [
     id: "q2",
 
     question:
-      "《恶作剧之吻》中，袁湘琴考入哪一所大学去追随江直树？",
+      "《恶作剧之吻》(2005) 中，什么意外让袁湘琴和父亲搬进江直树家？",
 
     options: [
-      "台湾大学",
-      "国会大学",
-      "辅仁大学",
-      "淡江大学"
+      "地震损毁了他们的新屋",
+      "台风淹水",
+      "租约到期",
+      "学校宿舍关闭"
     ],
 
     answer:
-      "国会大学"
+      "地震损毁了他们的新屋",
+
+    sourceUrl:
+      "https://en.wikipedia.org/wiki/It_Started_With_a_Kiss_(TV_series)#Synopsis"
   },
 
   {
@@ -1381,6 +1397,15 @@ let youtubePlayer = null;
 let youtubeApiReady = false;
 
 let youtubeStopTimer = null;
+let youtubePlayerReady = false;
+let youtubePendingCue = null;
+let youtubeCurrentCue = null;
+let youtubeCueToken = 0;
+const localCueFiles = new Map();
+let localCueAudio = null;
+let localCueAudioUrl = null;
+let localCueStopTimer = null;
+let localCueStatusKey = null;
 
 
 const channel =
@@ -2130,6 +2155,7 @@ function recordAnswer(isCorrect) {
   if (stageAnswers.length >= QUESTIONS_PER_STAGE)
     return;
 
+  stopCuePlayback();
   stageAnswers.push(Boolean(isCorrect));
   state.questionIndex = stageAnswers.length;
   state.questionVisible = false;
@@ -2197,15 +2223,35 @@ function toggleMuteCue() {
   state.mutedCue =
     !state.mutedCue;
 
+  if (localCueAudio)
+    localCueAudio.muted = state.mutedCue;
+
+  if (
+    youtubePlayerReady &&
+    typeof youtubePlayer?.mute === "function" &&
+    typeof youtubePlayer?.unMute === "function"
+  ) {
+    if (state.mutedCue)
+      youtubePlayer.mute();
+    else
+      youtubePlayer.unMute();
+  }
+
+  document
+    .querySelectorAll(".cue-mute-toggle")
+    .forEach((button) => {
+      button.textContent =
+        state.mutedCue
+          ? "🔇 Cue muted"
+          : "🔊 Cue sound on";
+    });
+
   addLog(
-    `Stage audio cue ${
-      state.mutedCue
-        ? "MUTED (Silent Sing-Along Mode)"
-        : "UNMUTED"
-    }.`
+    `Cue audio ${state.mutedCue ? "muted" : "unmuted"}.`
   );
 
-  saveState();
+  persistState();
+  renderLogs();
 
 }
 
@@ -2213,6 +2259,7 @@ function toggleMuteCue() {
 function resetGame() {
 
   const roomId = state.roomId;
+  stopCuePlayback();
   state =
     defaultState();
   state.roomId = roomId;
@@ -2237,12 +2284,12 @@ function resetGame() {
 
   questionTimerIntervalId = null;
 
-  if (youtubeStopTimer)
-    clearTimeout(youtubeStopTimer);
-
   youtubeStopTimer = null;
+  youtubePendingCue = null;
+  youtubeCurrentCue = null;
+  youtubePlayerReady = false;
 
-  if (youtubePlayer?.destroy)
+  if (typeof youtubePlayer?.destroy === "function")
     youtubePlayer.destroy();
 
   youtubePlayer = null;
@@ -2678,6 +2725,216 @@ function getYouTubeVideoId(url) {
 
 }
 
+function getLocalCueKey(stage, index) {
+
+  return `${stage}:${index}`;
+
+}
+
+
+function setLocalCueStatus(stage, index, message) {
+
+  const status =
+    document.getElementById(
+      `localCueStatus-${stage}-${index}`
+    );
+
+  if (status)
+    status.textContent = message;
+
+}
+
+
+function renderLocalCueAudioControls(
+  stage,
+  index,
+  durationSec
+) {
+
+  const key =
+    getLocalCueKey(stage, index);
+
+  return `
+    <div class="local-audio-controls">
+      <label for="localCueFile-${stage}-${index}">
+        Audio file on this device
+      </label>
+      <span class="muted">Local playback only; this file is not uploaded or shared.</span>
+      <input
+        id="localCueFile-${stage}-${index}"
+        type="file"
+        accept="audio/*"
+        onchange="selectLocalCueFile(this, ${stage}, ${index})"
+      >
+      <div class="controls-row">
+        <button onclick="playLocalCueFile(${stage}, ${index}, ${durationSec})">
+          ▶ Play ${durationSec}s local cue
+        </button>
+        <span
+          id="localCueStatus-${stage}-${index}"
+          class="muted"
+          aria-live="polite"
+        >${localCueFiles.has(key) ? "Audio ready on this device." : "Choose an audio file from the GM device."}</span>
+      </div>
+    </div>
+  `;
+
+}
+
+
+function selectLocalCueFile(input, stage, index) {
+
+  const file =
+    input.files?.[0];
+
+  if (!file)
+    return;
+
+  const isAudio =
+    file.type.startsWith("audio/") ||
+    /\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i.test(file.name);
+
+  if (!isAudio) {
+
+    localCueFiles.delete(
+      getLocalCueKey(stage, index)
+    );
+
+    setLocalCueStatus(
+      stage,
+      index,
+      "Choose an audio file such as MP3, WAV, or M4A."
+    );
+
+    return;
+
+  }
+
+  localCueFiles.set(
+    getLocalCueKey(stage, index),
+    file
+  );
+
+  setLocalCueStatus(
+    stage,
+    index,
+    "Audio ready on this device."
+  );
+
+}
+
+
+function stopLocalCuePlayback() {
+
+  if (localCueStopTimer) {
+    clearTimeout(localCueStopTimer);
+    localCueStopTimer = null;
+  }
+
+  if (localCueAudio) {
+    localCueAudio.pause();
+    localCueAudio.removeAttribute("src");
+    localCueAudio.load();
+    localCueAudio = null;
+  }
+
+  if (localCueAudioUrl) {
+    URL.revokeObjectURL(localCueAudioUrl);
+    localCueAudioUrl = null;
+  }
+
+  if (localCueStatusKey) {
+    const [stage, index] =
+      localCueStatusKey.split(":").map(Number);
+
+    setLocalCueStatus(
+      stage,
+      index,
+      "Cue stopped."
+    );
+
+    localCueStatusKey = null;
+  }
+
+}
+
+
+function playLocalCueFile(
+  stage,
+  index,
+  durationSec = 3
+) {
+
+  const key =
+    getLocalCueKey(stage, index);
+  const file =
+    localCueFiles.get(key);
+
+  if (!file) {
+    setLocalCueStatus(
+      stage,
+      index,
+      "Choose a local audio file first."
+    );
+    return;
+  }
+
+  stopCuePlayback();
+
+  localCueAudioUrl =
+    URL.createObjectURL(file);
+
+  const audio =
+    new Audio(localCueAudioUrl);
+
+  localCueAudio = audio;
+  localCueStatusKey = key;
+  audio.muted = state.mutedCue;
+
+  setLocalCueStatus(
+    stage,
+    index,
+    "Playing on the GM device."
+  );
+
+  audio.addEventListener(
+    "ended",
+    () => {
+      if (localCueAudio === audio)
+        stopLocalCuePlayback();
+    },
+    { once: true }
+  );
+
+  const clipDuration =
+    Math.max(1, Number(durationSec) || 3);
+
+  audio.play()
+    .then(() => {
+      localCueStopTimer =
+        setTimeout(
+          () => {
+            if (localCueAudio !== audio)
+              return;
+
+            audio.pause();
+            audio.currentTime = 0;
+            stopLocalCuePlayback();
+          },
+          clipDuration * 1000
+        );
+    })
+    .catch((error) => {
+      stopLocalCuePlayback();
+      setLocalCueStatus(
+        stage,
+        index,
+        `Could not play this file: ${error.message}`
+      );
+    });
+
+}
+
 
 function loadYouTubeApi() {
 
@@ -2707,6 +2964,16 @@ function loadYouTubeApi() {
   script.src =
     "https://www.youtube.com/iframe_api";
 
+  script.onerror =
+    () => {
+      youtubePendingCue = null;
+      addLog(
+        "YouTube player could not load. Choose a local audio file for this cue."
+      );
+      persistState();
+      renderLogs();
+    };
+
   document.head.appendChild(
     script
   );
@@ -2718,8 +2985,213 @@ window.onYouTubeIframeAPIReady =
   function () {
 
     youtubeApiReady = true;
+    startQueuedYouTubeCue();
 
   };
+
+
+function stopYouTubeCuePlayback() {
+
+  youtubeCueToken += 1;
+
+  if (youtubeStopTimer) {
+    clearTimeout(youtubeStopTimer);
+    youtubeStopTimer = null;
+  }
+
+  youtubePendingCue = null;
+  youtubeCurrentCue = null;
+
+  if (
+    youtubePlayerReady &&
+    typeof youtubePlayer?.pauseVideo === "function"
+  )
+    youtubePlayer.pauseVideo();
+
+}
+
+
+function stopCuePlayback() {
+
+  stopLocalCuePlayback();
+  stopYouTubeCuePlayback();
+
+}
+
+
+function logCuePlayback(message) {
+
+  addLog(message);
+  persistState();
+  renderLogs();
+
+}
+
+
+function startQueuedYouTubeCue() {
+
+  if (
+    !youtubeApiReady ||
+    !window.YT?.Player ||
+    !youtubePendingCue
+  )
+    return;
+
+  const container =
+    document.getElementById(
+      "youtubeCuePlayer"
+    );
+
+  if (!container)
+    return;
+
+  if (youtubePlayer) {
+
+    const iframe =
+      typeof youtubePlayer.getIframe === "function"
+        ? youtubePlayer.getIframe()
+        : null;
+
+    if (!iframe?.isConnected) {
+
+      if (typeof youtubePlayer.destroy === "function")
+        youtubePlayer.destroy();
+
+      youtubePlayer = null;
+      youtubePlayerReady = false;
+
+    }
+
+  }
+
+  if (youtubePlayer) {
+
+    if (!youtubePlayerReady)
+      return;
+
+    const cue =
+      youtubePendingCue;
+
+    youtubePendingCue = null;
+    youtubeCurrentCue = cue;
+
+    if (
+      state.mutedCue &&
+      typeof youtubePlayer.mute === "function"
+    )
+      youtubePlayer.mute();
+    else if (typeof youtubePlayer.unMute === "function")
+      youtubePlayer.unMute();
+
+    youtubePlayer.loadVideoById({
+      videoId: cue.videoId,
+      startSeconds: cue.startSec
+    });
+
+    return;
+
+  }
+
+  const initialCue =
+    youtubePendingCue;
+
+  youtubePlayer =
+    new YT.Player(
+      "youtubeCuePlayer",
+      {
+        width: "640",
+        height: "360",
+        playerVars: {
+          autoplay: 1,
+          controls: 1,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0
+        },
+        events: {
+          onReady: (event) => {
+            if (youtubePlayer !== event.target)
+              return;
+
+            youtubePlayerReady = true;
+            startQueuedYouTubeCue();
+          },
+          onStateChange: (event) => {
+            const cue =
+              youtubeCurrentCue;
+
+            if (
+              event.target !== youtubePlayer ||
+              !cue ||
+              cue.token !== youtubeCueToken ||
+              event.data !== window.YT.PlayerState.PLAYING ||
+              cue.started
+            )
+              return;
+
+            cue.started = true;
+            logCuePlayback(
+              `Playing ${cue.durationSec}s YouTube cue: ${cue.label}.`
+            );
+
+            youtubeStopTimer =
+              setTimeout(
+                () => {
+                  if (
+                    cue.token === youtubeCueToken &&
+                    youtubePlayerReady &&
+                    typeof youtubePlayer?.pauseVideo === "function"
+                  )
+                    youtubePlayer.pauseVideo();
+
+                  if (youtubeCurrentCue === cue)
+                    youtubeCurrentCue = null;
+
+                  youtubeStopTimer = null;
+                },
+                cue.durationSec * 1000
+              );
+          },
+          onError: (event) => {
+            if (event.target !== youtubePlayer)
+              return;
+
+            const eventVideoId =
+              typeof event.target.getVideoUrl === "function"
+                ? getYouTubeVideoId(event.target.getVideoUrl())
+                : null;
+
+            const cue =
+              [
+                youtubeCurrentCue,
+                youtubePendingCue,
+                initialCue
+              ].find(
+                (candidate) =>
+                  candidate &&
+                  candidate.token === youtubeCueToken &&
+                  (!eventVideoId || candidate.videoId === eventVideoId)
+              );
+
+            if (!cue || cue.token !== youtubeCueToken)
+              return;
+
+            if (youtubeStopTimer) {
+              clearTimeout(youtubeStopTimer);
+              youtubeStopTimer = null;
+            }
+
+            youtubePendingCue = null;
+            youtubeCurrentCue = null;
+            logCuePlayback(
+              `YouTube blocked this embedded cue (error ${event.data}). Choose a local audio file or open the source link: ${cue.label}.`
+            );
+          }
+        }
+      }
+    );
+
+}
 
 
 function playYouTubeCue(
@@ -2734,200 +3206,43 @@ function playYouTubeCue(
 
   if (!videoId) {
 
-    addLog(
+    logCuePlayback(
       `Unable to load YouTube cue: ${label}.`
     );
 
-    saveState();
     return;
 
   }
-
-  loadYouTubeApi();
 
   const container =
     document.getElementById(
       "youtubeCuePlayer"
     );
 
-  if (!container)
+  if (!container) {
+    logCuePlayback(
+      "The YouTube player is not available on this GM screen."
+    );
     return;
-
-  const startCue =
-    () => {
-
-      const play =
-        () => {
-
-          if (youtubeStopTimer)
-            clearTimeout(
-              youtubeStopTimer
-            );
-
-          youtubePlayer.seekTo(
-            startSec,
-            true
-          );
-
-          youtubePlayer.playVideo();
-
-          youtubeStopTimer =
-            setTimeout(
-              () => {
-
-                youtubePlayer.pauseVideo();
-
-              },
-              durationSec * 1000
-            );
-
-        };
-
-      if (
-        youtubePlayer &&
-        (
-          !youtubePlayer.getIframe ||
-          !youtubePlayer
-            .getIframe()
-            ?.isConnected
-        )
-      ) {
-
-        youtubePlayer =
-          null;
-
-      }
-
-      if (youtubePlayer) {
-
-        youtubePlayer.loadVideoById({
-          videoId,
-          startSeconds:
-            startSec
-        });
-
-        setTimeout(
-          play,
-          350
-        );
-
-      }
-
-      else {
-
-        youtubePlayer =
-          new YT.Player(
-            "youtubeCuePlayer",
-            {
-              width:
-                "640",
-
-              height:
-                "360",
-
-              videoId,
-
-              playerVars: {
-                start:
-                  startSec,
-
-                autoplay:
-                  1,
-
-                controls:
-                  1,
-
-                modestbranding:
-                  1,
-
-                rel:
-                  0
-              },
-
-              events: {
-                onReady:
-                  (ev) => {
-
-                    ev.target.seekTo(
-                      startSec,
-                      true
-                    );
-
-                    ev.target.playVideo();
-
-                    youtubeStopTimer =
-                      setTimeout(
-                        () =>
-                          ev.target.pauseVideo(),
-                        durationSec * 1000
-                      );
-
-                  },
-
-                onError:
-                  (ev) => {
-
-                    addLog(
-                      `YouTube cue playback blocked (error ${ev.data}). Use the YouTube link as fallback: ${label}.`
-                    );
-
-                    saveState();
-
-                  }
-              }
-            }
-          );
-
-      }
-
-    };
-
-  if (
-    window.YT &&
-    window.YT.Player
-  ) {
-
-    youtubeApiReady =
-      true;
-
-    startCue();
-
   }
 
-  else {
+  stopLocalCuePlayback();
+  stopYouTubeCuePlayback();
 
-    const wait =
-      setInterval(
-        () => {
+  youtubePendingCue = {
+    videoId,
+    startSec: Math.max(0, Number(startSec) || 0),
+    durationSec: Math.max(1, Number(durationSec) || 3),
+    label,
+    token: youtubeCueToken
+  };
 
-          if (
-            window.YT &&
-            window.YT.Player
-          ) {
+  loadYouTubeApi();
 
-            clearInterval(
-              wait
-            );
-
-            youtubeApiReady =
-              true;
-
-            startCue();
-
-          }
-
-        },
-        100
-      );
-
+  if (window.YT?.Player) {
+    youtubeApiReady = true;
+    startQueuedYouTubeCue();
   }
-
-  addLog(
-    `Played ${durationSec}s YouTube cue: ${label}.`
-  );
-
-  persistState();
-  renderLogs();
 
 }
 
@@ -3349,14 +3664,14 @@ function renderGMStage() {
 
       <div class="controls-row" style="margin-bottom:10px;">
 
-        <button onclick="toggleMuteCue()">
+        <button class="cue-mute-toggle" onclick="toggleMuteCue()">
 
           ${
             state.mutedCue
 
-              ? "🔇 Cue Muted (Tap to Unmute)"
+              ? "🔇 Cue muted"
 
-              : "🔊 Cue Active (Tap to Mute)"
+              : "🔊 Cue sound on"
           }
 
         </button>
@@ -3417,6 +3732,8 @@ function renderGMStage() {
               Source: ${escapeHtml(c.drama)} · 3-second cue starts at ${c.startSec}s · ${escapeHtml(c.lyricHint)}
             </div>
 
+            ${renderLocalCueAudioControls(1, i, c.durationSec)}
+
           </div>
 
         `).join("")}
@@ -3435,14 +3752,14 @@ function renderGMStage() {
 
       <div class="controls-row" style="margin-bottom:10px;">
 
-        <button onclick="toggleMuteCue()">
+        <button class="cue-mute-toggle" onclick="toggleMuteCue()">
 
           ${
             state.mutedCue
 
-              ? "🔇 Silent Sing-Along Muted"
+              ? "🔇 Cue muted"
 
-              : "🔊 Guide Tone On (Tap to Mute for Silent Sing)"
+              : "🔊 Cue sound on"
           }
 
         </button>
@@ -3504,9 +3821,11 @@ function renderGMStage() {
             </div>
 
             <div class="muted">
-              Reference Lyric:
-              ${escapeHtml(c.fullLyric)}
+              Answer:
+              ${escapeHtml(c.referenceAnswer)}
             </div>
+
+            ${renderLocalCueAudioControls(2, i, 3)}
 
           </div>
 
@@ -3559,6 +3878,12 @@ function renderGMStage() {
               Answer:
               ${escapeHtml(q.answer)}
             </div>
+
+            ${
+              q.sourceUrl
+                ? `<a class="yt-link" href="${q.sourceUrl}" target="_blank" rel="noopener">Question source ↗</a>`
+                : ""
+            }
 
           </div>
 
@@ -3864,22 +4189,30 @@ function renderGMFlow() {
     const stageOne = state.stage === 1;
     const cueUrl = question.ytQuery;
     const duration = stageOne ? question.durationSec : 3;
+    const cueNumber = state.questionIndex;
+    const stage = state.stage;
     questionMarkup = `
       <p><strong>${escapeHtml(question.song)}</strong></p>
       <p class="muted">${stageOne ? `Source: ${escapeHtml(question.drama)} · ${duration}-second cue` : escapeHtml(question.drama)}</p>
-      ${stageOne ? "" : `<p>${escapeHtml(question.singPrompt)}</p><p class="muted">Reference: ${escapeHtml(question.fullLyric)}</p>`}
+      ${stageOne ? "" : `<p>${escapeHtml(question.singPrompt)}</p><p class="muted">${escapeHtml(question.referenceAnswer)}</p>`}
       <div id="youtubeCuePlayer" class="youtube-cue-player" aria-label="YouTube cue preview"></div>
       <div class="gm-round-actions">
         <button class="primary" onclick="playYouTubeCue('${cueUrl}', ${question.startSec || 0}, ${duration}, '${escapeAttr(question.song)}')">▶ Play this cue</button>
         <a class="yt-link" href="${cueUrl}" target="_blank" rel="noopener">Open source ↗</a>
-        <button onclick="toggleMuteCue()">${state.mutedCue ? "🔇 Muted" : "🔊 Cue sound on"}</button>
+        <button class="cue-mute-toggle" onclick="toggleMuteCue()">${state.mutedCue ? "🔇 Cue muted" : "🔊 Cue sound on"}</button>
       </div>
+      ${renderLocalCueAudioControls(stage, cueNumber, duration)}
     `;
   } else {
     questionMarkup = `
       <p><strong>${escapeHtml(question.question)}</strong></p>
       <p>Options: ${question.options.map(escapeHtml).join(" · ")}</p>
       <p style="color:var(--good);">Answer: ${escapeHtml(question.answer)}</p>
+      ${
+        question.sourceUrl
+          ? `<a class="yt-link" href="${question.sourceUrl}" target="_blank" rel="noopener">Question source ↗</a>`
+          : ""
+      }
       <div class="gm-round-actions">
         <button onclick="showCurrentQuestion()" ${state.questionVisible ? "disabled" : ""}>📣 Show question to player</button>
       </div>
