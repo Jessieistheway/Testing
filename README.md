@@ -24,7 +24,7 @@ The **Connect Devices** panel can override the project settings for a browser. U
 
 The Game Master can play each cue from its YouTube source or choose an audio file stored on the GM device. Local audio is clipped to the cue length and is not uploaded, saved, or sent to the player. Choose the file again after refreshing the page. Some YouTube videos disallow embedded playback, so use the local-file option for those cues.
 
-Use the **Adventure music** button in the top bar to start or stop the original, retro game-style background loop. It is generated in the browser with Web Audio, starts only after a click, and ducks while a quiz cue plays.
+Use the **Adventure music** button in the top bar to start or stop the original retro chiptune. Its melody, bass, chords, and percussion are synthesized in the browser with Web Audio; it starts only after a click and ducks while a quiz cue plays.
 
 ## Project page
 

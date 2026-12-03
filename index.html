@@ -940,7 +940,7 @@
       id="backgroundMusicToggle"
       type="button"
       aria-pressed="false"
-      title="Toggle the original retro adventure music"
+      title="Toggle the original retro chiptune"
       onclick="toggleBackgroundMusic()"
     >♫ Adventure music: Off</button>
   </div>
@@ -2780,6 +2780,145 @@ function playBackgroundMusicNote(
 }
 
 
+const BACKGROUND_MUSIC_MELODY = [
+  74, null, 78, 81, null, 78, 83, 81, 78, null, 74, 78, 81, null, 85, 83,
+  81, null, 78, 74, 78, null, 81, 83, 85, null, 83, 81, 78, null, 76, 78,
+  86, null, 85, 81, 83, null, 81, 78, 76, null, 78, 81, 83, null, 85, 81,
+  78, null, 81, 83, 81, null, 78, 76, 74, null, 76, 78, 81, null, 78, 74
+];
+
+const BACKGROUND_MUSIC_CHORDS = [
+  { bass: 50, notes: [62, 66, 69] },
+  { bass: 47, notes: [59, 62, 66] },
+  { bass: 43, notes: [55, 59, 62] },
+  { bass: 45, notes: [57, 61, 64] }
+];
+
+
+function backgroundMusicFrequency(midiNote) {
+
+  return 440 * Math.pow(
+    2,
+    (midiNote - 69) / 12
+  );
+
+}
+
+
+function playBackgroundMusicKick(ctx, startAt) {
+
+  const oscillator =
+    ctx.createOscillator();
+
+  const gain =
+    ctx.createGain();
+
+  oscillator.type =
+    "sine";
+
+  oscillator.frequency.setValueAtTime(
+    145,
+    startAt
+  );
+
+  oscillator.frequency.exponentialRampToValueAtTime(
+    52,
+    startAt + 0.12
+  );
+
+  gain.gain.setValueAtTime(
+    0.0001,
+    startAt
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.42,
+    startAt + 0.006
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    startAt + 0.17
+  );
+
+  oscillator.connect(gain);
+  gain.connect(backgroundMusicGain);
+
+  oscillator.start(startAt);
+  oscillator.stop(startAt + 0.18);
+
+}
+
+
+function playBackgroundMusicNoise(
+  ctx,
+  startAt,
+  duration,
+  volume,
+  highpassFrequency
+) {
+
+  const frameCount =
+    Math.ceil(ctx.sampleRate * duration);
+
+  const buffer =
+    ctx.createBuffer(
+      1,
+      frameCount,
+      ctx.sampleRate
+    );
+
+  const samples =
+    buffer.getChannelData(0);
+
+  for (let i = 0; i < frameCount; i++)
+    samples[i] = Math.random() * 2 - 1;
+
+  const source =
+    ctx.createBufferSource();
+
+  const filter =
+    ctx.createBiquadFilter();
+
+  const gain =
+    ctx.createGain();
+
+  source.buffer =
+    buffer;
+
+  filter.type =
+    "highpass";
+
+  filter.frequency.setValueAtTime(
+    highpassFrequency,
+    startAt
+  );
+
+  gain.gain.setValueAtTime(
+    0.0001,
+    startAt
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    volume,
+    startAt + 0.004
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    startAt + duration
+  );
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(backgroundMusicGain);
+
+  source.start(startAt);
+  source.stop(startAt + duration + 0.01);
+
+}
+
+
 function playBackgroundMusicStep() {
 
   if (!backgroundMusicEnabled)
@@ -2791,47 +2930,67 @@ function playBackgroundMusicStep() {
   if (!ctx || !backgroundMusicGain)
     return;
 
-  const chords = [
-    [196.00, 246.94, 293.66, 392.00],
-    [164.81, 196.00, 246.94, 329.63],
-    [130.81, 164.81, 196.00, 261.63],
-    [146.83, 185.00, 220.00, 293.66]
-  ];
-
-  const arpeggio =
-    [0, 2, 1, 3, 2, 1, 0, 2];
-
   const step =
-    backgroundMusicStep % 32;
+    backgroundMusicStep % BACKGROUND_MUSIC_MELODY.length;
+
+  const stepInBar =
+    step % 16;
 
   const chord =
-    chords[Math.floor(step / 8)];
+    BACKGROUND_MUSIC_CHORDS[Math.floor(step / 16)];
 
   const startAt =
-    ctx.currentTime + 0.015;
+    ctx.currentTime + 0.01;
 
-  playBackgroundMusicNote(
-    ctx,
-    chord[arpeggio[step % arpeggio.length]] * 2,
-    startAt,
-    0.24,
-    0.11,
-    "triangle"
-  );
+  const melodyNote =
+    BACKGROUND_MUSIC_MELODY[step];
 
-  if (step % 8 === 0) {
+  if (melodyNote !== null) {
     playBackgroundMusicNote(
       ctx,
-      chord[0] / 2,
+      backgroundMusicFrequency(melodyNote),
       startAt,
-      0.72,
-      0.08,
-      "sine"
+      0.115,
+      0.2,
+      "square"
     );
   }
 
+  if (stepInBar % 4 === 0) {
+    playBackgroundMusicNote(
+      ctx,
+      backgroundMusicFrequency(chord.bass - 12),
+      startAt,
+      0.22,
+      0.3,
+      "triangle"
+    );
+  }
+
+  if (stepInBar === 0 || stepInBar === 8) {
+    chord.notes.forEach((note, index) => {
+      playBackgroundMusicNote(
+        ctx,
+        backgroundMusicFrequency(note),
+        startAt,
+        0.36,
+        index === 0 ? 0.045 : 0.03,
+        "triangle"
+      );
+    });
+  }
+
+  if (stepInBar === 0 || stepInBar === 8)
+    playBackgroundMusicKick(ctx, startAt);
+
+  if (stepInBar === 4 || stepInBar === 12)
+    playBackgroundMusicNoise(ctx, startAt, 0.11, 0.12, 1400);
+
+  if (stepInBar % 2 === 0)
+    playBackgroundMusicNoise(ctx, startAt, 0.03, 0.035, 7000);
+
   backgroundMusicStep =
-    (step + 1) % 32;
+    (step + 1) % BACKGROUND_MUSIC_MELODY.length;
 
   backgroundMusicStepTimeoutId =
     setTimeout(
@@ -2839,7 +2998,7 @@ function playBackgroundMusicStep() {
         backgroundMusicStepTimeoutId = null;
         playBackgroundMusicStep();
       },
-      340
+      60000 / 112 / 4 * 1000
     );
 
 }
@@ -2914,7 +3073,7 @@ function toggleBackgroundMusic() {
   );
 
   backgroundMusicGain.gain.setTargetAtTime(
-    backgroundMusicDucked ? 0.002 : 0.28,
+    backgroundMusicDucked ? 0.002 : 0.38,
     ctx.currentTime,
     0.1
   );
@@ -2961,7 +3120,7 @@ function duckBackgroundMusicForCue(durationSec) {
           return;
 
         backgroundMusicGain.gain.setTargetAtTime(
-          0.28,
+          0.38,
           audioCtx.currentTime,
           0.1
         );
