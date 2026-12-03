@@ -865,6 +865,11 @@
         display: none;
       }
 
+      #musicControls {
+        width: 100%;
+        justify-content: center;
+      }
+
       #headerControls {
         width: 100%;
         justify-content: center;
@@ -928,6 +933,16 @@
   <div class="brand">
     <span>🎂 Birthday Cash Challenge</span>
     <span class="badge">4 STAGES · SGD 500–4,000</span>
+  </div>
+
+  <div id="musicControls" class="controls-row">
+    <button
+      id="backgroundMusicToggle"
+      type="button"
+      aria-pressed="false"
+      title="Toggle the original retro adventure music"
+      onclick="toggleBackgroundMusic()"
+    >♫ Adventure music: Off</button>
   </div>
 
   <div id="headerControls" class="controls-row" style="display:none;">
@@ -1371,6 +1386,12 @@ let realtimeStatus = "Same-browser sync";
 let wagerSyncTimeout = null;
 
 let audioCtx = null;
+let backgroundMusicEnabled = false;
+let backgroundMusicDucked = false;
+let backgroundMusicGain = null;
+let backgroundMusicStep = 0;
+let backgroundMusicStepTimeoutId = null;
+let backgroundMusicResumeTimeoutId = null;
 
 let rafId = null;
 
@@ -2693,6 +2714,264 @@ function ensureAudio() {
 }
 
 
+function updateBackgroundMusicButton() {
+
+  const button =
+    document.getElementById("backgroundMusicToggle");
+
+  if (!button)
+    return;
+
+  button.textContent =
+    `♫ Adventure music: ${backgroundMusicEnabled ? "On" : "Off"}`;
+
+  button.setAttribute(
+    "aria-pressed",
+    String(backgroundMusicEnabled)
+  );
+
+}
+
+
+function playBackgroundMusicNote(
+  ctx,
+  frequency,
+  startAt,
+  duration,
+  volume,
+  waveform
+) {
+
+  const oscillator =
+    ctx.createOscillator();
+
+  const gain =
+    ctx.createGain();
+
+  oscillator.type =
+    waveform;
+
+  oscillator.frequency.setValueAtTime(
+    frequency,
+    startAt
+  );
+
+  gain.gain.setValueAtTime(
+    0.0001,
+    startAt
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    volume,
+    startAt + 0.025
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    startAt + duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(backgroundMusicGain);
+
+  oscillator.start(startAt);
+  oscillator.stop(startAt + duration + 0.01);
+
+}
+
+
+function playBackgroundMusicStep() {
+
+  if (!backgroundMusicEnabled)
+    return;
+
+  const ctx =
+    ensureAudio();
+
+  if (!ctx || !backgroundMusicGain)
+    return;
+
+  const chords = [
+    [196.00, 246.94, 293.66, 392.00],
+    [164.81, 196.00, 246.94, 329.63],
+    [130.81, 164.81, 196.00, 261.63],
+    [146.83, 185.00, 220.00, 293.66]
+  ];
+
+  const arpeggio =
+    [0, 2, 1, 3, 2, 1, 0, 2];
+
+  const step =
+    backgroundMusicStep % 32;
+
+  const chord =
+    chords[Math.floor(step / 8)];
+
+  const startAt =
+    ctx.currentTime + 0.015;
+
+  playBackgroundMusicNote(
+    ctx,
+    chord[arpeggio[step % arpeggio.length]] * 2,
+    startAt,
+    0.24,
+    0.11,
+    "triangle"
+  );
+
+  if (step % 8 === 0) {
+    playBackgroundMusicNote(
+      ctx,
+      chord[0] / 2,
+      startAt,
+      0.72,
+      0.08,
+      "sine"
+    );
+  }
+
+  backgroundMusicStep =
+    (step + 1) % 32;
+
+  backgroundMusicStepTimeoutId =
+    setTimeout(
+      () => {
+        backgroundMusicStepTimeoutId = null;
+        playBackgroundMusicStep();
+      },
+      340
+    );
+
+}
+
+
+function toggleBackgroundMusic() {
+
+  if (backgroundMusicEnabled) {
+
+    backgroundMusicEnabled = false;
+    backgroundMusicDucked = false;
+
+    if (backgroundMusicStepTimeoutId) {
+      clearTimeout(backgroundMusicStepTimeoutId);
+      backgroundMusicStepTimeoutId = null;
+    }
+
+    if (backgroundMusicResumeTimeoutId) {
+      clearTimeout(backgroundMusicResumeTimeoutId);
+      backgroundMusicResumeTimeoutId = null;
+    }
+
+    if (audioCtx && backgroundMusicGain) {
+      backgroundMusicGain.gain.cancelScheduledValues(
+        audioCtx.currentTime
+      );
+      backgroundMusicGain.gain.setTargetAtTime(
+        0,
+        audioCtx.currentTime,
+        0.05
+      );
+    }
+
+    updateBackgroundMusicButton();
+    return;
+
+  }
+
+  const ctx =
+    ensureAudio();
+
+  if (!ctx) {
+    const button =
+      document.getElementById("backgroundMusicToggle");
+
+    if (button) {
+      button.textContent = "♫ Music unavailable";
+      button.title = "This browser does not support Web Audio.";
+      button.disabled = true;
+    }
+
+    return;
+  }
+
+  if (!backgroundMusicGain) {
+    backgroundMusicGain =
+      ctx.createGain();
+
+    backgroundMusicGain.gain.value =
+      0;
+
+    backgroundMusicGain.connect(
+      ctx.destination
+    );
+  }
+
+  backgroundMusicEnabled = true;
+  backgroundMusicStep = 0;
+
+  backgroundMusicGain.gain.cancelScheduledValues(
+    ctx.currentTime
+  );
+
+  backgroundMusicGain.gain.setTargetAtTime(
+    backgroundMusicDucked ? 0.002 : 0.28,
+    ctx.currentTime,
+    0.1
+  );
+
+  updateBackgroundMusicButton();
+  playBackgroundMusicStep();
+
+}
+
+
+function duckBackgroundMusicForCue(durationSec) {
+
+  if (
+    !backgroundMusicEnabled ||
+    !backgroundMusicGain ||
+    !audioCtx
+  )
+    return;
+
+  if (backgroundMusicResumeTimeoutId) {
+    clearTimeout(backgroundMusicResumeTimeoutId);
+    backgroundMusicResumeTimeoutId = null;
+  }
+
+  backgroundMusicDucked = true;
+
+  backgroundMusicGain.gain.cancelScheduledValues(
+    audioCtx.currentTime
+  );
+
+  backgroundMusicGain.gain.setTargetAtTime(
+    0.002,
+    audioCtx.currentTime,
+    0.04
+  );
+
+  backgroundMusicResumeTimeoutId =
+    setTimeout(
+      () => {
+        backgroundMusicResumeTimeoutId = null;
+        backgroundMusicDucked = false;
+
+        if (!backgroundMusicEnabled || !backgroundMusicGain || !audioCtx)
+          return;
+
+        backgroundMusicGain.gain.setTargetAtTime(
+          0.28,
+          audioCtx.currentTime,
+          0.1
+        );
+      },
+      Math.max(250, (Number(durationSec) || 3) * 1000 + 150)
+    );
+
+}
+
+
 function getYouTubeVideoId(url) {
 
   try {
@@ -2896,6 +3175,8 @@ function playLocalCueFile(
 
   const clipDuration =
     Math.max(1, Number(durationSec) || 3);
+
+  duckBackgroundMusicForCue(clipDuration);
 
   audio.play()
     .then(() => {
@@ -3216,6 +3497,9 @@ function playYouTubeCue(
 
   stopLocalCuePlayback();
   stopYouTubeCuePlayback();
+  duckBackgroundMusicForCue(
+    Math.max(1, Number(durationSec) || 3)
+  );
 
   youtubePendingCue = {
     videoId,
@@ -3282,6 +3566,8 @@ function playCueMelody(
     freqs.length === 0
   )
     return;
+
+  duckBackgroundMusicForCue(durationSec);
 
 
   const step =
