@@ -940,10 +940,17 @@
       id="backgroundMusicToggle"
       type="button"
       aria-pressed="false"
-      title="Toggle the original retro chiptune"
+      title="Toggle the licensed background music"
       onclick="toggleBackgroundMusic()"
-    >♫ Adventure music: Off</button>
+    >♫ Background music: Off</button>
   </div>
+  <audio
+    id="backgroundMusicAudio"
+    src="background-music.mp3"
+    preload="none"
+    loop
+    hidden
+  ></audio>
 
   <div id="headerControls" class="controls-row" style="display:none;">
     <button onclick="setRole('home')">← Choose Console</button>
@@ -1388,9 +1395,6 @@ let wagerSyncTimeout = null;
 let audioCtx = null;
 let backgroundMusicEnabled = false;
 let backgroundMusicDucked = false;
-let backgroundMusicGain = null;
-let backgroundMusicStep = 0;
-let backgroundMusicStepTimeoutId = null;
 let backgroundMusicResumeTimeoutId = null;
 
 let rafId = null;
@@ -2723,7 +2727,7 @@ function updateBackgroundMusicButton() {
     return;
 
   button.textContent =
-    `♫ Adventure music: ${backgroundMusicEnabled ? "On" : "Off"}`;
+    `♫ Background music: ${backgroundMusicEnabled ? "On" : "Off"}`;
 
   button.setAttribute(
     "aria-pressed",
@@ -2733,363 +2737,61 @@ function updateBackgroundMusicButton() {
 }
 
 
-function playBackgroundMusicNote(
-  ctx,
-  frequency,
-  startAt,
-  duration,
-  volume,
-  waveform
-) {
-
-  const oscillator =
-    ctx.createOscillator();
-
-  const gain =
-    ctx.createGain();
-
-  oscillator.type =
-    waveform;
-
-  oscillator.frequency.setValueAtTime(
-    frequency,
-    startAt
-  );
-
-  gain.gain.setValueAtTime(
-    0.0001,
-    startAt
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    volume,
-    startAt + 0.025
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    startAt + duration
-  );
-
-  oscillator.connect(gain);
-  gain.connect(backgroundMusicGain);
-
-  oscillator.start(startAt);
-  oscillator.stop(startAt + duration + 0.01);
-
-}
-
-
-const BACKGROUND_MUSIC_MELODY = [
-  74, null, 78, 81, null, 78, 83, 81, 78, null, 74, 78, 81, null, 85, 83,
-  81, null, 78, 74, 78, null, 81, 83, 85, null, 83, 81, 78, null, 76, 78,
-  86, null, 85, 81, 83, null, 81, 78, 76, null, 78, 81, 83, null, 85, 81,
-  78, null, 81, 83, 81, null, 78, 76, 74, null, 76, 78, 81, null, 78, 74
-];
-
-const BACKGROUND_MUSIC_CHORDS = [
-  { bass: 50, notes: [62, 66, 69] },
-  { bass: 47, notes: [59, 62, 66] },
-  { bass: 43, notes: [55, 59, 62] },
-  { bass: 45, notes: [57, 61, 64] }
-];
-
-
-function backgroundMusicFrequency(midiNote) {
-
-  return 440 * Math.pow(
-    2,
-    (midiNote - 69) / 12
-  );
-
-}
-
-
-function playBackgroundMusicKick(ctx, startAt) {
-
-  const oscillator =
-    ctx.createOscillator();
-
-  const gain =
-    ctx.createGain();
-
-  oscillator.type =
-    "sine";
-
-  oscillator.frequency.setValueAtTime(
-    145,
-    startAt
-  );
-
-  oscillator.frequency.exponentialRampToValueAtTime(
-    52,
-    startAt + 0.12
-  );
-
-  gain.gain.setValueAtTime(
-    0.0001,
-    startAt
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    0.42,
-    startAt + 0.006
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    startAt + 0.17
-  );
-
-  oscillator.connect(gain);
-  gain.connect(backgroundMusicGain);
-
-  oscillator.start(startAt);
-  oscillator.stop(startAt + 0.18);
-
-}
-
-
-function playBackgroundMusicNoise(
-  ctx,
-  startAt,
-  duration,
-  volume,
-  highpassFrequency
-) {
-
-  const frameCount =
-    Math.ceil(ctx.sampleRate * duration);
-
-  const buffer =
-    ctx.createBuffer(
-      1,
-      frameCount,
-      ctx.sampleRate
-    );
-
-  const samples =
-    buffer.getChannelData(0);
-
-  for (let i = 0; i < frameCount; i++)
-    samples[i] = Math.random() * 2 - 1;
-
-  const source =
-    ctx.createBufferSource();
-
-  const filter =
-    ctx.createBiquadFilter();
-
-  const gain =
-    ctx.createGain();
-
-  source.buffer =
-    buffer;
-
-  filter.type =
-    "highpass";
-
-  filter.frequency.setValueAtTime(
-    highpassFrequency,
-    startAt
-  );
-
-  gain.gain.setValueAtTime(
-    0.0001,
-    startAt
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    volume,
-    startAt + 0.004
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    startAt + duration
-  );
-
-  source.connect(filter);
-  filter.connect(gain);
-  gain.connect(backgroundMusicGain);
-
-  source.start(startAt);
-  source.stop(startAt + duration + 0.01);
-
-}
-
-
-function playBackgroundMusicStep() {
-
-  if (!backgroundMusicEnabled)
-    return;
-
-  const ctx =
-    ensureAudio();
-
-  if (!ctx || !backgroundMusicGain)
-    return;
-
-  const step =
-    backgroundMusicStep % BACKGROUND_MUSIC_MELODY.length;
-
-  const stepInBar =
-    step % 16;
-
-  const chord =
-    BACKGROUND_MUSIC_CHORDS[Math.floor(step / 16)];
-
-  const startAt =
-    ctx.currentTime + 0.01;
-
-  const melodyNote =
-    BACKGROUND_MUSIC_MELODY[step];
-
-  if (melodyNote !== null) {
-    playBackgroundMusicNote(
-      ctx,
-      backgroundMusicFrequency(melodyNote),
-      startAt,
-      0.115,
-      0.2,
-      "square"
-    );
-  }
-
-  if (stepInBar % 4 === 0) {
-    playBackgroundMusicNote(
-      ctx,
-      backgroundMusicFrequency(chord.bass - 12),
-      startAt,
-      0.22,
-      0.3,
-      "triangle"
-    );
-  }
-
-  if (stepInBar === 0 || stepInBar === 8) {
-    chord.notes.forEach((note, index) => {
-      playBackgroundMusicNote(
-        ctx,
-        backgroundMusicFrequency(note),
-        startAt,
-        0.36,
-        index === 0 ? 0.045 : 0.03,
-        "triangle"
-      );
-    });
-  }
-
-  if (stepInBar === 0 || stepInBar === 8)
-    playBackgroundMusicKick(ctx, startAt);
-
-  if (stepInBar === 4 || stepInBar === 12)
-    playBackgroundMusicNoise(ctx, startAt, 0.11, 0.12, 1400);
-
-  if (stepInBar % 2 === 0)
-    playBackgroundMusicNoise(ctx, startAt, 0.03, 0.035, 7000);
-
-  backgroundMusicStep =
-    (step + 1) % BACKGROUND_MUSIC_MELODY.length;
-
-  backgroundMusicStepTimeoutId =
-    setTimeout(
-      () => {
-        backgroundMusicStepTimeoutId = null;
-        playBackgroundMusicStep();
-      },
-      60000 / 112 / 4 * 1000
-    );
-
-}
-
-
 function toggleBackgroundMusic() {
+
+  const audio =
+    document.getElementById("backgroundMusicAudio");
+
+  const button =
+    document.getElementById("backgroundMusicToggle");
+
+  if (!audio || !button) {
+    console.error("Background music controls are missing from the page.");
+    return;
+  }
 
   if (backgroundMusicEnabled) {
 
     backgroundMusicEnabled = false;
     backgroundMusicDucked = false;
 
-    if (backgroundMusicStepTimeoutId) {
-      clearTimeout(backgroundMusicStepTimeoutId);
-      backgroundMusicStepTimeoutId = null;
-    }
-
     if (backgroundMusicResumeTimeoutId) {
       clearTimeout(backgroundMusicResumeTimeoutId);
       backgroundMusicResumeTimeoutId = null;
     }
 
-    if (audioCtx && backgroundMusicGain) {
-      backgroundMusicGain.gain.cancelScheduledValues(
-        audioCtx.currentTime
-      );
-      backgroundMusicGain.gain.setTargetAtTime(
-        0,
-        audioCtx.currentTime,
-        0.05
-      );
-    }
-
+    audio.pause();
     updateBackgroundMusicButton();
     return;
 
   }
 
-  const ctx =
-    ensureAudio();
-
-  if (!ctx) {
-    const button =
-      document.getElementById("backgroundMusicToggle");
-
-    if (button) {
-      button.textContent = "♫ Music unavailable";
-      button.title = "This browser does not support Web Audio.";
-      button.disabled = true;
-    }
-
-    return;
-  }
-
-  if (!backgroundMusicGain) {
-    backgroundMusicGain =
-      ctx.createGain();
-
-    backgroundMusicGain.gain.value =
-      0;
-
-    backgroundMusicGain.connect(
-      ctx.destination
-    );
-  }
-
   backgroundMusicEnabled = true;
-  backgroundMusicStep = 0;
-
-  backgroundMusicGain.gain.cancelScheduledValues(
-    ctx.currentTime
-  );
-
-  backgroundMusicGain.gain.setTargetAtTime(
-    backgroundMusicDucked ? 0.002 : 0.38,
-    ctx.currentTime,
-    0.1
-  );
-
+  audio.volume = backgroundMusicDucked ? 0.04 : 0.3;
   updateBackgroundMusicButton();
-  playBackgroundMusicStep();
+  audio.play().catch(error => {
+    if (!backgroundMusicEnabled)
+      return;
+
+    backgroundMusicEnabled = false;
+    backgroundMusicDucked = false;
+    updateBackgroundMusicButton();
+    button.textContent = "♫ Music unavailable";
+    button.title = "The background track could not be loaded. Refresh and try again.";
+    console.error("Background music playback failed.", error);
+  });
 
 }
 
 
 function duckBackgroundMusicForCue(durationSec) {
 
+  const audio =
+    document.getElementById("backgroundMusicAudio");
+
   if (
     !backgroundMusicEnabled ||
-    !backgroundMusicGain ||
-    !audioCtx
+    !audio
   )
     return;
 
@@ -3099,16 +2801,7 @@ function duckBackgroundMusicForCue(durationSec) {
   }
 
   backgroundMusicDucked = true;
-
-  backgroundMusicGain.gain.cancelScheduledValues(
-    audioCtx.currentTime
-  );
-
-  backgroundMusicGain.gain.setTargetAtTime(
-    0.002,
-    audioCtx.currentTime,
-    0.04
-  );
+  audio.volume = 0.04;
 
   backgroundMusicResumeTimeoutId =
     setTimeout(
@@ -3116,14 +2809,13 @@ function duckBackgroundMusicForCue(durationSec) {
         backgroundMusicResumeTimeoutId = null;
         backgroundMusicDucked = false;
 
-        if (!backgroundMusicEnabled || !backgroundMusicGain || !audioCtx)
+        const backgroundAudio =
+          document.getElementById("backgroundMusicAudio");
+
+        if (!backgroundMusicEnabled || !backgroundAudio)
           return;
 
-        backgroundMusicGain.gain.setTargetAtTime(
-          0.38,
-          audioCtx.currentTime,
-          0.1
-        );
+        backgroundAudio.volume = 0.3;
       },
       Math.max(250, (Number(durationSec) || 3) * 1000 + 150)
     );
