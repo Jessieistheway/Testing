@@ -2197,9 +2197,16 @@ function settleStage(won, details) {
     return;
 
   const potBefore = state.pot;
-  state.pot = won
-    ? Math.min(POT_MAX, state.pot + state.wager)
-    : Math.max(POT_MIN, state.pot - state.wager);
+  const potChange =
+    won
+      ? state.wager
+      : -(state.wager / 2);
+
+  state.pot =
+    Math.max(
+      POT_MIN,
+      Math.min(POT_MAX, state.pot + potChange)
+    );
 
   state.stageResult = {
     id: `${Date.now()}-${state.stage}`,
@@ -4310,8 +4317,8 @@ function renderPlayerFlow() {
       <div class="player-stage-label">HOW TO PLAY</div>
       <div class="player-flow-card" style="margin-top:20px;">
         <h2>Four stages. One cash pot.</h2>
-        <p>Choose how much of your current cash pot to put at stake before each stage. Win and that amount is added to your pot; lose and it is subtracted.</p>
-        <div class="flow-example"><strong>Example</strong><br>If your pot is $1,000 SGD and you wager $200, a win gives you $1,200. A loss leaves you with $800. The pot always stays between $500 and $4,000 SGD.</div>
+        <p>Choose how much of your current cash pot to put at stake before each stage. If you win, your stake is returned with an equal amount in winnings. If you lose, half your stake is returned and you lose the other half. The pot stays between $500 and $4,000 SGD.</p>
+        <div class="flow-example"><strong>Example</strong><br>With a $1,000 SGD pot and a $200 wager: win → $200 stake + $200 winnings returned ($400 total), making your pot $1,200. Lose → $100 returned and $100 lost, making your pot $900.</div>
         <ol>
           <li>Get 2 of 3 right in Stages 1–3 to win.</li>
           <li>Stop between 98 and 102 seconds in Stage 4.</li>
@@ -4343,8 +4350,8 @@ function renderPlayerFlow() {
       <div class="player-stage-label">STAGE ${state.stage} · SET YOUR WAGER</div>
       <div class="player-flow-card" style="margin-top:20px; text-align:center;">
         <h2>Choose your wager</h2>
-        <p>Your wager is added to your pot if you win, or subtracted if you lose. You can wager up to the cash in your pot.</p>
-        <div class="flow-example"><strong>Example</strong><br>With a $1,000 SGD pot and a $200 wager: win → $1,200; lose → $800.</div>
+        <p>If you win, your stake is returned with an equal amount in winnings. If you lose, half your stake is returned and you lose the other half. You can wager up to the cash in your pot.</p>
+        <div class="flow-example"><strong>Example</strong><br>With a $1,000 SGD pot and a $200 wager: win → $400 returned ($200 stake + $200 winnings), pot $1,200; lose → $100 returned, $100 lost, pot $900.</div>
         <div class="wager-picker">
           <label for="wagerPicker">Pick an amount ($50 steps)</label>
           <input id="wagerPicker" type="range" min="50" max="${getMaxWager()}" step="50" value="${Math.min(state.wager, getMaxWager())}" oninput="updateWager(this.value)" aria-describedby="wagerPickerLimit">
@@ -4408,6 +4415,10 @@ function renderPlayerFlow() {
         : `${result?.correctCount || 0} out of ${result?.total || QUESTIONS_PER_STAGE} answers correct.`;
     const potChange =
       (result?.potAfter || 0) - (result?.potBefore || 0);
+    const settlementExplanation =
+      won
+        ? `Your $${result.wager.toLocaleString()} stake was returned with $${result.wager.toLocaleString()} winnings.`
+        : `You lost $${(result.wager / 2).toLocaleString()} (half your wager); the other $${(result.wager / 2).toLocaleString()} was returned.`;
 
     box.innerHTML = `
       <div class="player-stage-label">STAGE ${state.stage} · RESULT</div>
@@ -4416,6 +4427,7 @@ function renderPlayerFlow() {
         <h2>${won ? "You won this stage!" : "You lost this stage"}</h2>
         <p>${escapeHtml(score)}</p>
         <p>${won ? "Nice work!" : "Not this time. Keep going!"}</p>
+        <p>${escapeHtml(settlementExplanation)}</p>
         <p><strong>Wager:</strong> $${result.wager.toLocaleString()} SGD · <strong>Pot:</strong> $${result.potBefore.toLocaleString()} → $${result.potAfter.toLocaleString()} SGD (${potChange >= 0 ? "+" : ""}$${potChange.toLocaleString()})</p>
       </div>
       ${nextButton(

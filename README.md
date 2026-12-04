@@ -1,6 +1,6 @@
 # Testing
 
-Birthday Cash Challenge with separate Game Master and player consoles. The Game Master controls rounds, music cues, timers, sound effects, and scoring; the pink player screen shows the wager and hint-free instructions.
+Birthday Cash Challenge with separate Game Master and player consoles. The Game Master controls rounds, music cues, question timers, sound effects, and scoring; the player controls the Stage 4 stopwatch.
 
 The Game Master console has a login-code screen. Because this is a public static site, that screen is only a casual interface gate, not secure authentication.
 
@@ -8,7 +8,7 @@ The Game Master console has a login-code screen. Because this is a public static
 
 1. Open the site on the Game Master's device and choose **GM Console**.
 2. Use **Copy Player Link** and open that link on the player's device.
-3. The player reads the stage instructions, chooses a wager, and starts the stage. A win adds the wager to the pot; a loss subtracts it (within the $500–$4,000 limits).
+3. The player reads the stage instructions, chooses a wager, and starts the stage. A win returns the stake plus an equal amount in winnings (a $200 wager increases the pot by $200); a loss returns half the stake and loses the other half (a $200 wager decreases the pot by $100). Pot changes are subject to the $500–$4,000 limits.
 4. For Stages 1–3, the GM presents three questions and records each answer. Two correct answers wins the stage. In Stage 4, the player starts and stops the timer from the Player Console; the readout blinds after five seconds, and stopping between 98 and 102 seconds wins. The GM can monitor the timer but cannot control it.
 5. The wager is settled once per stage. The player advances from the result screen.
 
