@@ -768,6 +768,87 @@
       text-align: center;
     }
 
+    .player-audio-effect {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 34rem;
+      margin: 0 auto 22px;
+      padding: 14px 18px;
+      border: 1px solid #f3bdd6;
+      border-radius: 16px;
+      background: linear-gradient(110deg, #fff1f7, #fce7f3, #fff8fb);
+      color: #8d416b;
+      font-weight: 850;
+      box-shadow: 0 10px 24px rgba(173, 63, 117, 0.14);
+    }
+
+    .player-audio-effect.is-active {
+      display: flex;
+      animation: audio-effect-arrive 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .player-audio-effect[hidden] {
+      display: none;
+    }
+
+    .player-audio-icon {
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+
+    .player-audio-effect.is-active .player-audio-icon {
+      animation: audio-note-bounce 0.65s ease-in-out infinite alternate;
+    }
+
+    .audio-visualizer {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+    }
+
+    .audio-visualizer span {
+      width: 4px;
+      height: 7px;
+      border-radius: 4px;
+      background: #d9468b;
+      transform-origin: center;
+    }
+
+    .player-audio-effect.is-active .audio-visualizer span {
+      animation: audio-wave 0.5s ease-in-out infinite alternate;
+    }
+
+    .audio-visualizer span:nth-child(2) { animation-delay: 0.12s; }
+    .audio-visualizer span:nth-child(3) { animation-delay: 0.24s; }
+    .audio-visualizer span:nth-child(4) { animation-delay: 0.08s; }
+    .audio-visualizer span:nth-child(5) { animation-delay: 0.2s; }
+
+    @keyframes audio-effect-arrive {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes audio-note-bounce {
+      from { transform: translateY(2px) rotate(-8deg) scale(0.94); }
+      to { transform: translateY(-4px) rotate(8deg) scale(1.08); }
+    }
+
+    @keyframes audio-wave {
+      from { transform: scaleY(0.55); opacity: 0.7; }
+      to { transform: scaleY(2.2); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .player-audio-effect.is-active,
+      .player-audio-effect.is-active .player-audio-icon,
+      .player-audio-effect.is-active .audio-visualizer span {
+        animation: none;
+      }
+    }
+
     .player-stage-label {
       display: inline-block;
       padding: 7px 12px;
@@ -1105,6 +1186,11 @@
     </div>
   </header>
   <section class="player-content">
+    <div id="playerAudioEffect" class="player-audio-effect" role="status" aria-live="polite" hidden>
+      <span id="playerAudioIcon" class="player-audio-icon" aria-hidden="true">🎵</span>
+      <span id="playerAudioLabel">Sound cue selected</span>
+      <span class="audio-visualizer" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+    </div>
     <div id="playerFlow"></div>
   </section>
   <footer class="player-footer">
@@ -1394,6 +1480,7 @@ let audioCtx = null;
 let backgroundMusicEnabled = false;
 let backgroundMusicDucked = false;
 let backgroundMusicResumeTimeoutId = null;
+let playerAudioEffectTimerId = null;
 
 let rafId = null;
 
@@ -1492,6 +1579,11 @@ if (channel) {
 
     else if (ev.data?.type === "SFX") {
 
+      showPlayerAudioEffect({
+        effect: "sfx",
+        action: ev.data.sfx
+      });
+
       playSfx(
         ev.data.sfx,
         false
@@ -1501,6 +1593,11 @@ if (channel) {
 
     else if (ev.data?.type === "CUE_TONE") {
 
+      showPlayerAudioEffect({
+        effect: "cue",
+        action: "playing"
+      });
+
       playCueMelody(
         ev.data.freqs,
         ev.data.durationSec || 2.5,
@@ -1509,7 +1606,19 @@ if (channel) {
 
     }
 
+    else if (ev.data?.type === "AUDIO_EFFECT") {
+
+      if (ev.data.roomId === state.roomId)
+        showPlayerAudioEffect(ev.data.payload);
+
+    }
+
     else if (ev.data?.type === "STAGE_SFX") {
+
+      showPlayerAudioEffect({
+        effect: "sfx",
+        action: ev.data.sfx
+      });
 
       playSfx(
         ev.data.sfx,
@@ -1728,16 +1837,33 @@ function connectRealtime(config) {
         .on(
           "broadcast",
           { event: "game-sfx" },
-          ({ payload }) => playSfx(payload?.sfx, false)
+          ({ payload }) => {
+            showPlayerAudioEffect({
+              effect: "sfx",
+              action: payload?.sfx
+            });
+            playSfx(payload?.sfx, false);
+          }
         )
         .on(
           "broadcast",
           { event: "cue-tone" },
-          ({ payload }) => playCueMelody(
-            payload?.freqs,
-            payload?.durationSec || 2.5,
-            false
-          )
+          ({ payload }) => {
+            showPlayerAudioEffect({
+              effect: "cue",
+              action: "playing"
+            });
+            playCueMelody(
+              payload?.freqs,
+              payload?.durationSec || 2.5,
+              false
+            );
+          }
+        )
+        .on(
+          "broadcast",
+          { event: "audio-effect" },
+          ({ payload }) => showPlayerAudioEffect(payload)
         )
         .on("presence", { event: "sync" }, updateRealtimePresence)
         .on("presence", { event: "join" }, updateRealtimePresence)
@@ -2136,6 +2262,42 @@ function startStage() {
     `Stage ${state.stage} started with a $${state.wager} SGD wager.`
   );
   saveState();
+
+}
+
+
+function selectItem(index) {
+
+  if (
+    currentRole !== "gm" ||
+    state.phase !== "active"
+  )
+    return;
+
+  const items =
+    state.stage === 1
+      ? STAGE_1_CUES
+      : state.stage === 2
+        ? STAGE_2_CUES
+        : state.stage === 3
+          ? STAGE_3_TRIVIA
+          : [];
+
+  if (
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= items.length
+  ) {
+    console.error("Invalid item selection for the current stage.");
+    return;
+  }
+
+  state.selectedIndex = index;
+  saveState();
+  broadcastPlayerAudioEffect(
+    state.stage === 3 ? "question" : "cue",
+    "selected"
+  );
 
 }
 
@@ -2671,6 +2833,105 @@ function ensureAudio() {
 
 }
 
+function showPlayerAudioEffect(payload) {
+
+  if (
+    currentRole !== "player" ||
+    !payload?.effect
+  )
+    return;
+
+  const banner =
+    document.getElementById("playerAudioEffect");
+
+  const icon =
+    document.getElementById("playerAudioIcon");
+
+  const label =
+    document.getElementById("playerAudioLabel");
+
+  if (!banner || !icon || !label)
+    return;
+
+  const effect = payload.effect;
+  const action = payload.action;
+  let message = "Sound effect!";
+  let symbol = "✨";
+
+  if (effect === "music") {
+    message =
+      action === "paused"
+        ? "Adventure music paused"
+        : "Adventure music is playing";
+    symbol = action === "paused" ? "🎼" : "🎶";
+  } else if (effect === "cue") {
+    message =
+      action === "selected"
+        ? "Sound cue selected — get ready!"
+        : "Sound cue is playing!";
+    symbol = "🎵";
+  } else if (effect === "question") {
+    message = "New question incoming!";
+    symbol = "✨";
+  } else if (effect === "sfx") {
+    const soundEffectMessages = {
+      drumroll: ["🥁", "Suspense is building!"],
+      correct: ["🎉", "Brilliant!"],
+      wrong: ["💥", "Keep going!"],
+      suspense: ["⏳", "The tension is rising!"]
+    };
+    const soundEffect =
+      Object.prototype.hasOwnProperty.call(
+        soundEffectMessages,
+        action
+      )
+        ? soundEffectMessages[action]
+        : soundEffectMessages.suspense;
+    symbol = soundEffect[0];
+    message = soundEffect[1];
+  }
+
+  if (playerAudioEffectTimerId) {
+    clearTimeout(playerAudioEffectTimerId);
+    playerAudioEffectTimerId = null;
+  }
+
+  icon.textContent = symbol;
+  label.textContent = message;
+  banner.hidden = false;
+  banner.classList.remove("is-active");
+  void banner.offsetWidth;
+  banner.classList.add("is-active");
+
+  playerAudioEffectTimerId =
+    setTimeout(() => {
+      banner.classList.remove("is-active");
+      banner.hidden = true;
+      playerAudioEffectTimerId = null;
+    }, effect === "music" && action !== "paused" ? 3200 : 2400);
+
+}
+
+
+function broadcastPlayerAudioEffect(effect, action) {
+
+  const payload = {
+    effect,
+    action
+  };
+
+  showPlayerAudioEffect(payload);
+
+  channel?.postMessage({
+    type: "AUDIO_EFFECT",
+    roomId: state.roomId,
+    payload
+  });
+
+  sendRealtimeEvent("audio-effect", payload);
+
+}
+
 
 function updateBackgroundMusicButton() {
 
@@ -2716,6 +2977,10 @@ function toggleBackgroundMusic() {
 
     audio.pause();
     updateBackgroundMusicButton();
+    if (currentRole === "gm")
+      broadcastPlayerAudioEffect("music", "paused");
+    else if (currentRole === "player")
+      showPlayerAudioEffect({ effect: "music", action: "paused" });
     return;
 
   }
@@ -2723,7 +2988,17 @@ function toggleBackgroundMusic() {
   backgroundMusicEnabled = true;
   audio.volume = backgroundMusicDucked ? 0.04 : 0.3;
   updateBackgroundMusicButton();
-  audio.play().catch(error => {
+  audio.play().then(() => {
+    if (!backgroundMusicEnabled)
+      return;
+
+    if (currentRole === "gm") {
+      playSfx("drumroll");
+      broadcastPlayerAudioEffect("music", "playing");
+    } else if (currentRole === "player") {
+      showPlayerAudioEffect({ effect: "music", action: "playing" });
+    }
+  }).catch(error => {
     if (!backgroundMusicEnabled)
       return;
 
@@ -2985,6 +3260,8 @@ function playLocalCueFile(
 
   audio.play()
     .then(() => {
+      broadcastPlayerAudioEffect("cue", "playing");
+
       localCueStopTimer =
         setTimeout(
           () => {
@@ -3204,6 +3481,7 @@ function startQueuedYouTubeCue() {
               return;
 
             cue.started = true;
+            broadcastPlayerAudioEffect("cue", "playing");
             logCuePlayback(
               `Playing ${cue.durationSec}s YouTube cue: ${cue.label}.`
             );
@@ -3454,6 +3732,105 @@ function playCueMelody(
 }
 
 
+function scheduleSfxTone(
+  ctx,
+  frequency,
+  startAt,
+  duration,
+  peak,
+  type = "sine",
+  endFrequency = frequency,
+  detune = 0
+) {
+
+  const osc =
+    ctx.createOscillator();
+
+  const gain =
+    ctx.createGain();
+
+  osc.type = type;
+  osc.detune.setValueAtTime(detune, startAt);
+  osc.frequency.setValueAtTime(frequency, startAt);
+
+  if (endFrequency !== frequency) {
+    osc.frequency.linearRampToValueAtTime(
+      endFrequency,
+      startAt + duration
+    );
+  }
+
+  gain.gain.setValueAtTime(0.001, startAt);
+  gain.gain.exponentialRampToValueAtTime(
+    peak,
+    startAt + Math.min(0.025, duration / 3)
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    startAt + duration
+  );
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(startAt);
+  osc.stop(startAt + duration);
+
+}
+
+
+function scheduleSfxNoise(
+  ctx,
+  startAt,
+  duration,
+  peak,
+  filterFrequency
+) {
+
+  const buffer =
+    ctx.createBuffer(
+      1,
+      Math.ceil(ctx.sampleRate * duration),
+      ctx.sampleRate
+    );
+
+  const samples =
+    buffer.getChannelData(0);
+
+  for (let i = 0; i < samples.length; i += 1)
+    samples[i] = Math.random() * 2 - 1;
+
+  const source =
+    ctx.createBufferSource();
+
+  const filter =
+    ctx.createBiquadFilter();
+
+  const gain =
+    ctx.createGain();
+
+  source.buffer = buffer;
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(filterFrequency, startAt);
+  filter.Q.setValueAtTime(0.8, startAt);
+  gain.gain.setValueAtTime(0.001, startAt);
+  gain.gain.exponentialRampToValueAtTime(
+    peak,
+    startAt + Math.min(0.012, duration / 3)
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    startAt + duration
+  );
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  source.start(startAt);
+  source.stop(startAt + duration);
+
+}
+
+
 function playSfx(
   type,
   broadcast = true
@@ -3462,163 +3839,85 @@ function playSfx(
   const ctx =
     ensureAudio();
 
-
   if (ctx) {
 
     const now =
       ctx.currentTime;
 
-    const osc =
-      ctx.createOscillator();
-
-    const gain =
-      ctx.createGain();
-
-
-    gain.gain.setValueAtTime(
-      0.14,
-      now
-    );
-
-
     if (type === "correct") {
+      [
+        [523.25, 0],
+        [659.25, 0.1],
+        [783.99, 0.2],
+        [1046.5, 0.32],
+        [1318.5, 0.34],
+        [1568, 0.36]
+      ].forEach(([frequency, offset], index) => {
+        scheduleSfxTone(
+          ctx,
+          frequency,
+          now + offset,
+          index > 2 ? 0.58 : 0.32,
+          index > 2 ? 0.075 : 0.065,
+          index > 2 ? "sine" : "triangle"
+        );
+      });
+    } else if (type === "wrong") {
+      scheduleSfxTone(ctx, 185, now, 0.62, 0.075, "sawtooth", 72, -8);
+      scheduleSfxTone(ctx, 188, now, 0.58, 0.04, "square", 70, 8);
+      scheduleSfxNoise(ctx, now + 0.02, 0.24, 0.025, 240);
+    } else if (type === "drumroll") {
+      for (let i = 0; i < 13; i += 1) {
+        const offset =
+          i * (0.082 - i * 0.0035);
 
-      osc.type =
-        "sine";
+        scheduleSfxNoise(
+          ctx,
+          now + offset,
+          0.048,
+          0.055,
+          1100 + i * 95
+        );
 
-      osc.frequency.setValueAtTime(
-        523.25,
-        now
-      );
+        if (i % 3 === 0)
+          scheduleSfxTone(
+            ctx,
+            115 - i * 3,
+            now + offset,
+            0.13,
+            0.045,
+            "triangle",
+            62 - i
+          );
+      }
 
-      osc.frequency.setValueAtTime(
-        659.25,
-        now + 0.12
-      );
-
-      osc.frequency.setValueAtTime(
-        783.99,
-        now + 0.24
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        now + 0.55
-      );
-
-      osc.connect(gain);
-
-      gain.connect(
-        ctx.destination
-      );
-
-      osc.start(now);
-
-      osc.stop(
-        now + 0.55
-      );
-
-    }
-
-    else if (type === "wrong") {
-
-      osc.type =
-        "sawtooth";
-
-      osc.frequency.setValueAtTime(
-        190,
-        now
-      );
-
-      osc.frequency.linearRampToValueAtTime(
-        110,
-        now + 0.45
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        now + 0.48
-      );
-
-      osc.connect(gain);
-
-      gain.connect(
-        ctx.destination
-      );
-
-      osc.start(now);
-
-      osc.stop(
-        now + 0.48
-      );
-
-    }
-
-    else if (type === "drumroll") {
-
-      osc.type =
-        "square";
-
-      osc.frequency.setValueAtTime(
-        140,
-        now
-      );
-
-      gain.gain.setValueAtTime(
-        0.08,
-        now
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        now + 0.5
-      );
-
-      osc.connect(gain);
-
-      gain.connect(
-        ctx.destination
-      );
-
-      osc.start(now);
-
-      osc.stop(
-        now + 0.5
-      );
-
-    }
-
-    else {
-
-      osc.type =
-        "triangle";
-
-      osc.frequency.setValueAtTime(
-        880,
-        now
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        now + 0.12
-      );
-
-      osc.connect(gain);
-
-      gain.connect(
-        ctx.destination
-      );
-
-      osc.start(now);
-
-      osc.stop(
-        now + 0.12
-      );
-
+      scheduleSfxTone(ctx, 392, now + 1.02, 0.42, 0.06, "triangle");
+      scheduleSfxTone(ctx, 523.25, now + 1.02, 0.48, 0.045, "sine");
+    } else if (type === "suspense") {
+      for (let i = 0; i < 6; i += 1) {
+        const offset = i * 0.18;
+        scheduleSfxTone(
+          ctx,
+          520 + i * 82,
+          now + offset,
+          0.09,
+          0.045,
+          "triangle"
+        );
+        scheduleSfxNoise(
+          ctx,
+          now + offset,
+          0.035,
+          0.018,
+          1800 + i * 180
+        );
+      }
+    } else {
+      scheduleSfxTone(ctx, 880, now, 0.24, 0.055, "sine");
+      scheduleSfxTone(ctx, 1320, now + 0.035, 0.28, 0.035, "triangle");
     }
 
   }
-
 
   if (broadcast) {
 
