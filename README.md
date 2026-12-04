@@ -8,8 +8,8 @@ The Game Master console has a login-code screen. Because this is a public static
 
 1. Open the site on the Game Master's device and choose **GM Console**.
 2. Use **Copy Player Link** and open that link on the player's device.
-3. The player reads the stage instructions, chooses a wager, and starts the stage.
-4. For Stages 1–3, the GM presents three questions and records each answer. Two correct answers wins the stage. For Stage 4, stopping between 98 and 102 seconds wins.
+3. The player reads the stage instructions, chooses a wager, and starts the stage. A win adds the wager to the pot; a loss subtracts it (within the $500–$4,000 limits).
+4. For Stages 1–3, the GM presents three questions and records each answer. Two correct answers wins the stage. In Stage 4, the player starts and stops the timer from the Player Console; the readout blinds after five seconds, and stopping between 98 and 102 seconds wins. The GM can monitor the timer but cannot control it.
 5. The wager is settled once per stage. The player advances from the result screen.
 
 ## Connecting separate devices
